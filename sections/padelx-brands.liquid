@@ -1,0 +1,167 @@
+{%- comment -%}
+  PadelX South Africa — Standalone Curved 3D Brand Slider Section
+{%- endcomment -%}
+
+{{ 'vibe-landing.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'vibe-landing.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign anchor_id = section.settings.anchor_id | default: 'PadelxShop'
+  assign button_url = section.settings.button_url | default: 'https://padelx.co.za/collections/rackets'
+-%}
+
+{%- style -%}
+  .vibe-landing--{{ section.id }} {
+    --vl-bg: {{ section.settings.bg_color | default: settings.color_background }};
+    --vl-ink: {{ section.settings.ink_color | default: settings.color_ink }};
+    --vl-lime: {{ section.settings.accent_color | default: settings.color_accent }};
+    --vl-lime-hover: {{ section.settings.accent_hover_color | default: settings.color_accent_hover }};
+    --vl-blue: {{ section.settings.blue_color | default: settings.color_link }};
+  }
+{%- endstyle -%}
+
+<div
+  id="{{ anchor_id | escape }}"
+  class="vibe-landing vibe-landing--{{ section.id }}"
+  data-vl-root
+  data-section-id="{{ section.id }}"
+  data-text-adding="{{ 'sections.vibe_landing.shop.adding' | t | escape }}"
+  data-text-added="{{ 'sections.vibe_landing.shop.added' | t | escape }}"
+  data-text-added-msg="{{ 'sections.vibe_landing.shop.added_message' | t | escape }}"
+  data-text-missing-variant="{{ 'sections.vibe_landing.shop.missing_variant' | t | escape }}"
+  data-text-add-error="{{ 'sections.vibe_landing.shop.add_error' | t | escape }}"
+>
+  <section class="vibe-landing__shop" aria-label="{{ section.settings.heading | escape }}">
+    <div class="vibe-landing__reveal">
+      <h2 class="vibe-landing__shop-heading">{{ section.settings.heading | escape }}</h2>
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="vibe-landing__curve-stage" data-vl-curve-stage>
+        <div class="vibe-landing__curve-track">
+          {%- for pass in (1..2) -%}
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'brand_card' -%}
+                {%- liquid
+                  assign card_url = block.settings.link | default: button_url
+                  assign brand_alt = block.settings.cover_image.alt | default: block.settings.title
+                  assign fallback_file = block.settings.fallback_asset | default: 'padelx-racket.jpg'
+                -%}
+                <a
+                  href="{{ card_url }}"
+                  class="vibe-landing__brand-card"
+                  draggable="false"
+                  data-vl-curve-card
+                  {% if pass == 2 %}aria-hidden="true" tabindex="-1"{% else %}{{ block.shopify_attributes }}{% endif %}
+                >
+                  {%- if block.settings.cover_image != blank -%}
+                    {{
+                      block.settings.cover_image
+                      | image_url: width: 900
+                      | image_tag:
+                        class: 'vibe-landing__brand-img',
+                        widths: '360, 540, 720, 900',
+                        sizes: '(max-width: 640px) 180px, 270px',
+                        loading: 'lazy',
+                        draggable: 'false',
+                        alt: brand_alt
+                    }}
+                  {%- else -%}
+                    <img
+                      src="{{ fallback_file | asset_url }}"
+                      alt="{{ block.settings.title | escape }}"
+                      class="vibe-landing__brand-img"
+                      width="600"
+                      height="690"
+                      loading="lazy"
+                      draggable="false"
+                    >
+                  {%- endif -%}
+
+                  {%- if block.settings.variant_id != blank and pass == 1 -%}
+                    <button
+                      type="button"
+                      class="vibe-landing__brand-quick-add"
+                      data-vl-add-to-cart
+                      data-variant-id="{{ block.settings.variant_id | escape }}"
+                    >
+                      {{ 'sections.vibe_landing.shop.quick_add' | t }}
+                    </button>
+                  {%- endif -%}
+
+                  <div class="vibe-landing__brand-label">
+                    <span class="vibe-landing__brand-name">{{ block.settings.title | escape }}</span>
+                    {%- if block.settings.subtitle != blank -%}
+                      <span class="vibe-landing__brand-meta vibe-landing__tabular">{{ block.settings.subtitle | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                </a>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.button_label != blank -%}
+      <div class="vibe-landing__shop-cta-wrap vibe-landing__reveal">
+        <a href="{{ button_url }}" class="vibe-landing__cta-arrow vibe-landing__cta-ink vibe-landing__cta-ink--shop">
+          <span>{{ section.settings.button_label | escape }}</span>
+          <span class="vibe-landing__cta-badge vibe-landing__cta-badge--sm vibe-landing__cta-badge--lime" aria-hidden="true">
+            {% render 'vl-icon', name: 'arrow_up_right', size: 12 %}
+          </span>
+        </a>
+      </div>
+    {%- endif -%}
+
+    <p class="vibe-landing__cart-status" data-vl-cart-status role="status" aria-live="polite"></p>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.padelx_brands.name",
+  "tag": "section",
+  "class": "padelx-brands-section",
+  "settings": [
+    { "type": "header", "content": "t:sections.padelx_brands.settings.header_content.content" },
+    { "type": "text", "id": "anchor_id", "label": "t:sections.padelx_brands.settings.anchor_id.label", "default": "PadelxShop" },
+    { "type": "text", "id": "heading", "label": "t:sections.padelx_brands.settings.heading.label", "default": "Gear up with top padel brands" },
+    { "type": "text", "id": "button_label", "label": "t:sections.padelx_brands.settings.button_label.label", "default": "Shop All" },
+    { "type": "url", "id": "button_url", "label": "t:sections.padelx_brands.settings.button_url.label" },
+    { "type": "header", "content": "t:sections.padelx_brands.settings.header_colors.content" },
+    { "type": "color", "id": "bg_color", "label": "t:sections.padelx_brands.settings.bg_color.label" },
+    { "type": "color", "id": "ink_color", "label": "t:sections.padelx_brands.settings.ink_color.label" },
+    { "type": "color", "id": "accent_color", "label": "t:sections.padelx_brands.settings.accent_color.label" },
+    { "type": "color", "id": "accent_hover_color", "label": "t:sections.padelx_brands.settings.accent_hover_color.label" },
+    { "type": "color", "id": "blue_color", "label": "t:sections.padelx_brands.settings.blue_color.label" }
+  ],
+  "blocks": [
+    {
+      "type": "brand_card",
+      "name": "t:sections.padelx_brands.blocks.brand_card.name",
+      "settings": [
+        { "type": "text", "id": "title", "label": "t:sections.padelx_brands.blocks.brand_card.settings.title.label", "default": "HEAD" },
+        { "type": "text", "id": "subtitle", "label": "t:sections.padelx_brands.blocks.brand_card.settings.subtitle.label", "default": "R 5,699" },
+        { "type": "image_picker", "id": "cover_image", "label": "t:sections.padelx_brands.blocks.brand_card.settings.cover_image.label", "info": "t:sections.padelx_brands.blocks.brand_card.settings.cover_image.info" },
+        { "type": "text", "id": "fallback_asset", "label": "t:sections.padelx_brands.blocks.brand_card.settings.fallback_asset.label", "default": "padelx-brand-head.jpg", "info": "t:sections.padelx_brands.blocks.brand_card.settings.fallback_asset.info" },
+        { "type": "url", "id": "link", "label": "t:sections.padelx_brands.blocks.brand_card.settings.link.label" },
+        { "type": "text", "id": "variant_id", "label": "t:sections.padelx_brands.blocks.brand_card.settings.variant_id.label", "info": "t:sections.padelx_brands.blocks.brand_card.settings.variant_id.info" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.padelx_brands.presets.name",
+      "blocks": [
+        { "type": "brand_card", "settings": { "title": "HEAD", "subtitle": "R 5,699", "fallback_asset": "padelx-brand-head.jpg" } },
+        { "type": "brand_card", "settings": { "title": "Adidas", "subtitle": "R 8,495", "fallback_asset": "padelx-brand-adidas.jpg" } },
+        { "type": "brand_card", "settings": { "title": "BULLPADEL", "subtitle": "R 7,295", "fallback_asset": "padelx-brand-bullpadel.jpg" } },
+        { "type": "brand_card", "settings": { "title": "BABOLAT", "subtitle": "R 5,700", "fallback_asset": "padelx-racket.jpg" } },
+        { "type": "brand_card", "settings": { "title": "NOX", "subtitle": "R 7,495", "fallback_asset": "padelx-brand-nox.jpg" } },
+        { "type": "brand_card", "settings": { "title": "Outer Armour", "subtitle": "Accessories & Gear", "fallback_asset": "padelx-indoor.jpg" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

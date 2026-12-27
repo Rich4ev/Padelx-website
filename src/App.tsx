@@ -617,7 +617,7 @@ export function App() {
               aria-label="PadelX highlights — drag, scroll, or use arrow keys to browse"
             >
               <div className="fan-stage">
-                {/* Card 1: Indoor Courts */}
+                {/* Card 1: Get Coached */}
                 <div
                   ref={(el) => {
                     slotRefs.current[0] = el;
@@ -627,246 +627,244 @@ export function App() {
                 >
                   <div className="w-[144px] sm:w-[156px] h-[152px] sm:h-[162px]">
                     <div className="hero-card-inner h-full bg-gradient-to-br from-emerald-50/95 via-lime-100/90 to-white/90 backdrop-blur-md border border-white/80 shadow-xl p-3.5 flex flex-col justify-between">
-                    <div className="flex items-center justify-between">
-                      <span className="w-7 h-7 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center">
+                      <div className="flex items-center justify-between">
+                        <span className="w-7 h-7 rounded-full bg-emerald-600/15 text-emerald-700 flex items-center justify-center">
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        </span>
+                        <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-800/80">
+                          Coaching
+                        </span>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-medium text-emerald-950/70">Private lessons</p>
+                        <p className="text-[18px] font-semibold text-emerald-950 tracking-tight leading-tight">
+                          Get Coached
+                        </p>
+                        <p className="text-[9.5px] text-emerald-900/65 mt-0.5">1-on-1 &amp; groups</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card 2: Corporate Events */}
+                <div
+                  ref={(el) => {
+                    slotRefs.current[1] = el;
+                  }}
+                  onClick={() => focusHeroCard(1)}
+                  className="hero-arc-card"
+                >
+                  <div className="w-[144px] sm:w-[156px] h-[152px] sm:h-[162px]">
+                    <div className="hero-card-inner h-full bg-white/95 backdrop-blur-md border border-white/80 shadow-xl flex flex-col">
+                      <div className="bg-[#111315] text-white px-3.5 py-2 flex items-center justify-between">
+                        <span className="text-[9.5px] font-semibold uppercase tracking-wider">
+                          Corporate
+                        </span>
+                        <span className="w-2 h-2 rounded-full bg-[#D4FA53]" aria-hidden="true" />
+                      </div>
+                      <div className="p-3.5 flex-1 flex flex-col justify-between">
+                        <div>
+                          <p className="text-[10px] text-slate-400">Host your team</p>
+                          <p className="text-[16px] font-semibold text-[#111315] tracking-tight leading-tight mt-0.5">
+                            Corporate Events
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-1 text-[8.5px] font-medium text-slate-600">
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5">Teams</span>
+                          <span className="rounded-full bg-[#D4FA53]/55 text-[#111315] px-2 py-0.5">
+                            Catering
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card 3: Kids Parties */}
+                <div
+                  ref={(el) => {
+                    slotRefs.current[2] = el;
+                  }}
+                  onClick={() => focusHeroCard(2)}
+                  className="hero-arc-card"
+                >
+                  <div className="w-[146px] sm:w-[158px] h-[154px] sm:h-[164px]">
+                    <div className="hero-card-inner h-full bg-white/95 backdrop-blur-md border border-white/85 shadow-xl p-3.5 flex flex-col justify-between">
+                      <div className="flex flex-wrap gap-1">
+                        <span className="text-[8.5px] font-medium px-1.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700">
+                          Birthdays
+                        </span>
+                        <span className="text-[8.5px] font-medium px-1.5 py-0.5 rounded-full bg-[#D4FA53]/45 text-[#111315]">
+                          Indoor
+                        </span>
+                      </div>
+                      <div>
+                        <p className="text-[9.5px] font-medium text-slate-400">Book for kids</p>
+                        <p className="text-[19px] font-semibold text-[#111315] tracking-tight leading-tight mt-0.5">
+                          Kids Parties
+                        </p>
+                        <p className="text-[9.5px] text-slate-500 mt-1">Safe play &amp; fun</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card 4: Center Featured Glass Card (Open Daily) */}
+                <div
+                  ref={(el) => {
+                    slotRefs.current[3] = el;
+                  }}
+                  onClick={() => focusHeroCard(3)}
+                  className="hero-arc-card"
+                >
+                  <div className="w-[152px] sm:w-[166px] h-[160px] sm:h-[170px]">
+                    <div className="hero-card-inner glass-sheen relative h-full bg-gradient-to-br from-sky-400/60 via-blue-600/55 to-sky-800/70 backdrop-blur-xl border border-white/60 shadow-2xl p-4 flex flex-col items-center justify-center text-center text-white">
+                      <div className="w-9 h-9 rounded-full bg-white text-sky-700 flex items-center justify-center shadow-md mb-2.5">
+                        <svg
+                          width="17"
+                          height="17"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                          aria-hidden="true"
+                        >
+                          <circle cx="12" cy="12" r="9" />
+                          <polyline points="12 7 12 12 15 14" />
+                        </svg>
+                      </div>
+                      <p className="text-[15px] font-semibold tracking-tight leading-tight">
+                        Open Daily
+                      </p>
+                      <p className="text-[11px] font-medium text-[#D4FA53] mt-1 tabular-nums">
+                        06:00 – 22:00
+                      </p>
+                      <p className="text-[9px] text-white/80 mt-0.5">Mon – Sun</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card 5: Weekly Tournaments */}
+                <div
+                  ref={(el) => {
+                    slotRefs.current[4] = el;
+                  }}
+                  onClick={() => focusHeroCard(4)}
+                  className="hero-arc-card"
+                >
+                  <div className="w-[146px] sm:w-[158px] h-[154px] sm:h-[164px]">
+                    <div className="hero-card-inner h-full bg-[#111315] border border-white/15 shadow-xl p-3.5 flex flex-col justify-between text-white">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#D4FA53]">
+                          Weekly
+                        </span>
+                        <span
+                          className="w-2 h-2 rounded-full bg-[#D4FA53] animate-pulse"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <div>
+                        <p className="text-[14px] font-medium leading-snug">
+                          Weekly Tournaments
+                        </p>
+                        <p className="text-[9.5px] text-white/65 mt-1">
+                          All skill levels welcome
+                        </p>
+                      </div>
+                      <a
+                        href="#services"
+                        className="text-[9.5px] font-medium text-[#D4FA53] hover:text-white transition-colors"
+                      >
+                        Enter now →
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card 6: Pro Shop */}
+                <div
+                  ref={(el) => {
+                    slotRefs.current[5] = el;
+                  }}
+                  onClick={() => focusHeroCard(5)}
+                  className="hero-arc-card"
+                >
+                  <div className="w-[144px] sm:w-[156px] h-[152px] sm:h-[162px]">
+                    <div className="hero-card-inner h-full bg-white/95 backdrop-blur-md border border-white/85 shadow-xl flex flex-col">
+                      <div className="bg-[#111315] text-white px-3.5 py-2 flex items-center justify-between">
+                        <span className="text-[9.5px] font-semibold uppercase tracking-wider">
+                          Pro Shop
+                        </span>
+                        <span className="w-2 h-2 rounded-full bg-[#D4FA53]" aria-hidden="true" />
+                      </div>
+                      <div className="p-3.5 flex-1 flex flex-col justify-between">
+                        <div>
+                          <p className="text-[10px] text-slate-400">Best gear</p>
+                          <p className="text-[17px] font-semibold text-[#111315] tracking-tight leading-tight mt-0.5">
+                            Top Brands
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-1 text-[8.5px] font-medium text-slate-600">
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5">HEAD</span>
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5">NOX</span>
+                          <span className="rounded-full bg-[#D4FA53]/55 text-[#111315] px-2 py-0.5">
+                            Adidas
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card 7: Somerset West Location */}
+                <div
+                  ref={(el) => {
+                    slotRefs.current[6] = el;
+                  }}
+                  onClick={() => focusHeroCard(6)}
+                  className="hero-arc-card"
+                >
+                  <div className="w-[144px] sm:w-[156px] h-[152px] sm:h-[162px]">
+                    <div className="hero-card-inner h-full bg-white/80 backdrop-blur-xl border border-white/75 shadow-xl p-3.5 flex flex-col justify-between">
+                      <span className="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-700 flex items-center justify-center">
                         <svg
                           width="14"
                           height="14"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="currentColor"
-                          strokeWidth="2.4"
+                          strokeWidth="2.2"
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           aria-hidden="true"
                         >
-                          <polyline points="20 6 9 17 4 12" />
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                          <circle cx="12" cy="10" r="3" />
                         </svg>
                       </span>
-                      <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-800/80">
-                        Indoor
-                      </span>
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-medium text-emerald-950/70">Weather-Proof</p>
-                      <p className="text-[19px] font-semibold text-emerald-950 tracking-tight leading-tight">
-                        Play Daily
-                      </p>
-                      <p className="text-[9.5px] text-emerald-900/65 mt-0.5">Glass courts</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 2: HEAD Rackets */}
-              <div
-                ref={(el) => {
-                  slotRefs.current[1] = el;
-                }}
-                onClick={() => focusHeroCard(1)}
-                className="hero-arc-card"
-              >
-                <div className="w-[144px] sm:w-[156px] h-[152px] sm:h-[162px]">
-                  <div className="hero-card-inner h-full bg-white/95 backdrop-blur-md border border-white/80 shadow-xl flex flex-col">
-                    <div className="bg-[#111315] text-white px-3.5 py-2 flex items-center justify-between">
-                      <span className="text-[9.5px] font-semibold uppercase tracking-wider">
-                        HEAD
-                      </span>
-                      <span className="w-2 h-2 rounded-full bg-[#D4FA53]" aria-hidden="true" />
-                    </div>
-                    <div className="p-3.5 flex-1 flex flex-col justify-between">
                       <div>
-                        <p className="text-[10px] text-slate-400">From</p>
-                        <p className="text-[20px] font-semibold text-[#111315] tracking-tight leading-none mt-0.5 tabular-nums">
-                          R 5,299
+                        <p className="text-[9.5px] font-medium text-slate-500">Cape Town</p>
+                        <p className="text-[13px] font-semibold text-[#111315] leading-tight mt-0.5">
+                          Somerset West
                         </p>
-                      </div>
-                      <div className="flex flex-wrap gap-1 text-[8.5px] font-medium text-slate-600">
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5">Gravity</span>
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5">Speed</span>
-                        <span className="rounded-full bg-[#D4FA53]/55 text-[#111315] px-2 py-0.5">
-                          Coello
-                        </span>
+                        <p className="text-[9px] text-slate-500 mt-0.5">Somerset Crossing</p>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Card 3: 6+ Top Brands */}
-              <div
-                ref={(el) => {
-                  slotRefs.current[2] = el;
-                }}
-                onClick={() => focusHeroCard(2)}
-                className="hero-arc-card"
-              >
-                <div className="w-[146px] sm:w-[158px] h-[154px] sm:h-[164px]">
-                  <div className="hero-card-inner h-full bg-white/95 backdrop-blur-md border border-white/85 shadow-xl p-3.5 flex flex-col justify-between">
-                    <div className="flex flex-wrap gap-1">
-                      <span className="text-[8.5px] font-medium px-1.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700">
-                        Adidas
-                      </span>
-                      <span className="text-[8.5px] font-medium px-1.5 py-0.5 rounded-full border border-slate-200 text-slate-600">
-                        NOX
-                      </span>
-                      <span className="text-[8.5px] font-medium px-1.5 py-0.5 rounded-full bg-[#D4FA53]/45 text-[#111315]">
-                        Bullpadel
-                      </span>
-                    </div>
-                    <div>
-                      <p className="text-[9.5px] font-medium text-slate-400">Pro Shop</p>
-                      <p className="text-[26px] font-semibold text-[#111315] tracking-tight leading-none mt-0.5 tabular-nums">
-                        6+
-                      </p>
-                      <p className="text-[9.5px] text-slate-500 mt-1">Global padel brands</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 4: Center Featured Glass Card (Open Daily) */}
-              <div
-                ref={(el) => {
-                  slotRefs.current[3] = el;
-                }}
-                onClick={() => focusHeroCard(3)}
-                className="hero-arc-card"
-              >
-                <div className="w-[152px] sm:w-[166px] h-[160px] sm:h-[170px]">
-                  <div className="hero-card-inner glass-sheen relative h-full bg-gradient-to-br from-sky-400/60 via-blue-600/55 to-sky-800/70 backdrop-blur-xl border border-white/60 shadow-2xl p-4 flex flex-col items-center justify-center text-center text-white">
-                    <div className="w-9 h-9 rounded-full bg-white text-sky-700 flex items-center justify-center shadow-md mb-2.5">
-                      <svg
-                        width="17"
-                        height="17"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                        aria-hidden="true"
-                      >
-                        <circle cx="12" cy="12" r="9" />
-                        <polyline points="12 7 12 12 15 14" />
-                      </svg>
-                    </div>
-                    <p className="text-[15px] font-semibold tracking-tight leading-tight">
-                      Open Daily
-                    </p>
-                    <p className="text-[11px] font-medium text-[#D4FA53] mt-1 tabular-nums">
-                      06:00 – 22:00
-                    </p>
-                    <p className="text-[9px] text-white/80 mt-0.5">Mon – Sun</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 5: Dark Babolat Sale Card */}
-              <div
-                ref={(el) => {
-                  slotRefs.current[4] = el;
-                }}
-                onClick={() => focusHeroCard(4)}
-                className="hero-arc-card"
-              >
-                <div className="w-[146px] sm:w-[158px] h-[154px] sm:h-[164px]">
-                  <div className="hero-card-inner h-full bg-[#111315] border border-white/15 shadow-xl p-3.5 flex flex-col justify-between text-white">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#D4FA53]">
-                        On Sale
-                      </span>
-                      <span
-                        className="w-2 h-2 rounded-full bg-[#D4FA53] animate-pulse"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div>
-                      <p className="text-[13px] font-medium leading-snug">
-                        Babolat Viper &amp; Veron
-                      </p>
-                      <p className="text-[9.5px] text-white/65 mt-1">
-                        From{' '}
-                        <span className="text-[#D4FA53] font-semibold tabular-nums">R 3,400</span>
-                      </p>
-                    </div>
-                    <a
-                      href="#shop"
-                      className="text-[9.5px] font-medium text-white/80 hover:text-[#D4FA53] transition-colors"
-                    >
-                      Shop deals →
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 6: Rating Card */}
-              <div
-                ref={(el) => {
-                  slotRefs.current[5] = el;
-                }}
-                onClick={() => focusHeroCard(5)}
-                className="hero-arc-card"
-              >
-                <div className="w-[144px] sm:w-[156px] h-[152px] sm:h-[162px]">
-                  <div className="hero-card-inner h-full bg-white/95 backdrop-blur-md border border-white/85 shadow-xl p-3.5 flex flex-col justify-between">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[9.5px] font-semibold text-[#111315]">
-                        Google Rating
-                      </span>
-                      <StarIcon className="w-3.5 h-3.5 text-amber-400" />
-                    </div>
-                    <div>
-                      <p className="text-[26px] font-semibold text-[#111315] tracking-tight leading-none tabular-nums">
-                        {CLUB_INFO.rating}
-                        <span className="text-sm font-normal text-slate-400">/5</span>
-                      </p>
-                      <p className="text-[9.5px] text-slate-500 mt-1 tabular-nums">
-                        {CLUB_INFO.reviewCount} verified reviews
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-0.5 text-amber-400 text-[10px]" aria-hidden="true">
-                      ★★★★★
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 7: Somerset West Location */}
-              <div
-                ref={(el) => {
-                  slotRefs.current[6] = el;
-                }}
-                onClick={() => focusHeroCard(6)}
-                className="hero-arc-card"
-              >
-                <div className="w-[144px] sm:w-[156px] h-[152px] sm:h-[162px]">
-                  <div className="hero-card-inner h-full bg-white/80 backdrop-blur-xl border border-white/75 shadow-xl p-3.5 flex flex-col justify-between">
-                    <span className="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-700 flex items-center justify-center">
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                        <circle cx="12" cy="10" r="3" />
-                      </svg>
-                    </span>
-                    <div>
-                      <p className="text-[9.5px] font-medium text-slate-500">Cape Town</p>
-                      <p className="text-[13px] font-semibold text-[#111315] leading-tight mt-0.5">
-                        Somerset West
-                      </p>
-                      <p className="text-[9px] text-slate-500 mt-0.5">Somerset Crossing</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
               </div>
             </div>
           </div>

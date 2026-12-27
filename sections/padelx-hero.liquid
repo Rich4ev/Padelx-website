@@ -1,0 +1,554 @@
+{%- comment -%}
+  PadelX South Africa — Standalone Hero Section with Editable Liquid Arc Cards
+  Every scrolling arc card is an editable `hero_card` block in the Theme Editor.
+{%- endcomment -%}
+
+{{ 'vibe-landing.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'vibe-landing.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign nav_1_url = section.settings.nav_1_url | default: '#PadelxHero'
+  assign nav_2_url = section.settings.nav_2_url | default: '#PadelxShop'
+  assign nav_3_url = section.settings.nav_3_url | default: '#PadelxAbout'
+  assign nav_4_url = section.settings.nav_4_url | default: '#PadelxServices'
+  assign secondary_url = section.settings.hero_secondary_url | default: '#PadelxShop'
+  assign booking_url = section.settings.booking_url | default: 'https://padelx.co.za/'
+  assign instagram_url = section.settings.instagram_url | default: 'https://www.instagram.com/padelx_southafrica?gwpx=cTIybG5xZW9lbjJj'
+  assign facebook_url = section.settings.facebook_url | default: 'https://www.facebook.com/share/1D6nJqsLYs/'
+  assign phone_clean = section.settings.phone_display | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+  assign phone_href = section.settings.phone_href | default: 'tel:+27721885925'
+  if phone_href == blank and phone_clean != blank
+    assign phone_href = 'tel:' | append: phone_clean
+  endif
+  assign hero_bg_fallback = 'padelx-hero.jpg' | asset_url
+-%}
+
+{%- style -%}
+  .vibe-landing--{{ section.id }} {
+    --vl-bg: {{ section.settings.bg_color | default: settings.color_background }};
+    --vl-ink: {{ section.settings.ink_color | default: settings.color_ink }};
+    --vl-lime: {{ section.settings.accent_color | default: settings.color_accent }};
+    --vl-lime-hover: {{ section.settings.accent_hover_color | default: settings.color_accent_hover }};
+    --vl-blue: {{ section.settings.blue_color | default: settings.color_link }};
+  }
+{%- endstyle -%}
+
+<div
+  id="PadelxHero"
+  class="vibe-landing vibe-landing--{{ section.id }}"
+  data-vl-root
+  data-section-id="{{ section.id }}"
+>
+  <div class="vibe-landing__hero-wrap">
+    <section class="vibe-landing__hero" aria-label="{{ section.settings.brand_name | escape }}">
+      <div class="vibe-landing__hero-bg" aria-hidden="true">
+        {%- if section.settings.hero_bg_image != blank -%}
+          {%- assign hero_alt = section.settings.hero_bg_image.alt | default: section.settings.brand_name -%}
+          {{
+            section.settings.hero_bg_image
+            | image_url: width: 2000
+            | image_tag:
+              class: 'vibe-landing__hero-bg-img',
+              widths: '750, 1100, 1500, 2000',
+              sizes: '100vw',
+              loading: 'eager',
+              fetchpriority: 'high',
+              alt: hero_alt
+          }}
+        {%- else -%}
+          <img
+            src="{{ hero_bg_fallback }}"
+            alt=""
+            class="vibe-landing__hero-bg-img"
+            width="1600"
+            height="1067"
+            loading="eager"
+            fetchpriority="high"
+          >
+        {%- endif -%}
+        <div class="vibe-landing__hero-tint"></div>
+        <div class="vibe-landing__hero-fade"></div>
+      </div>
+
+      <header class="vibe-landing__header">
+        <a href="{{ nav_1_url }}" class="vibe-landing__brand-link">
+          <span>
+            {{- section.settings.brand_prefix | escape -}}
+            <span class="vibe-landing__brand-accent">{{ section.settings.brand_highlight | escape }}</span>
+          </span>
+        </a>
+
+        <nav class="vibe-landing__nav" aria-label="{{ 'general.accessibility.primary_nav' | t }}">
+          {%- if section.settings.nav_1_label != blank -%}
+            <a href="{{ nav_1_url }}" class="vibe-landing__nav-link">{{ section.settings.nav_1_label | escape }}</a>
+          {%- endif -%}
+          {%- if section.settings.nav_2_label != blank -%}
+            <a href="{{ nav_2_url }}" class="vibe-landing__nav-link">{{ section.settings.nav_2_label | escape }}</a>
+          {%- endif -%}
+          {%- if section.settings.nav_3_label != blank -%}
+            <a href="{{ nav_3_url }}" class="vibe-landing__nav-link">{{ section.settings.nav_3_label | escape }}</a>
+          {%- endif -%}
+          {%- if section.settings.nav_4_label != blank -%}
+            <a href="{{ nav_4_url }}" class="vibe-landing__nav-link">{{ section.settings.nav_4_label | escape }}</a>
+          {%- endif -%}
+        </nav>
+
+        <div class="vibe-landing__header-actions">
+          {%- if instagram_url != blank -%}
+            <a
+              href="{{ instagram_url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="{{ 'general.accessibility.instagram_label' | t }}"
+              class="vibe-landing__icon-pill"
+            >
+              {% render 'vl-icon', name: 'instagram', size: 16 %}
+            </a>
+          {%- endif -%}
+
+          {%- if facebook_url != blank -%}
+            <a
+              href="{{ facebook_url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="{{ 'general.accessibility.facebook_label' | t }}"
+              class="vibe-landing__icon-pill"
+            >
+              {% render 'vl-icon', name: 'facebook', size: 16 %}
+            </a>
+          {%- endif -%}
+
+          <button type="button" class="vibe-landing__btn-lime-sm" data-vl-open-modal>
+            {{ section.settings.book_cta_label | escape }}
+          </button>
+
+          <button
+            type="button"
+            class="vibe-landing__menu-toggle"
+            aria-label="{{ 'general.accessibility.toggle_menu' | t }}"
+            aria-expanded="false"
+            data-vl-menu-toggle
+          >
+            {% render 'vl-icon', name: 'menu', size: 20 %}
+          </button>
+        </div>
+      </header>
+
+      <div class="vibe-landing__mobile-menu" data-vl-mobile-menu hidden>
+        <div class="vibe-landing__mobile-menu-inner">
+          {%- if section.settings.nav_1_label != blank -%}
+            <a href="{{ nav_1_url }}" class="vibe-landing__mobile-link">{{ section.settings.nav_1_label | escape }}</a>
+          {%- endif -%}
+          {%- if section.settings.nav_2_label != blank -%}
+            <a href="{{ nav_2_url }}" class="vibe-landing__mobile-link">{{ section.settings.nav_2_label | escape }}</a>
+          {%- endif -%}
+          {%- if section.settings.nav_3_label != blank -%}
+            <a href="{{ nav_3_url }}" class="vibe-landing__mobile-link">{{ section.settings.nav_3_label | escape }}</a>
+          {%- endif -%}
+          {%- if section.settings.nav_4_label != blank -%}
+            <a href="{{ nav_4_url }}" class="vibe-landing__mobile-link">{{ section.settings.nav_4_label | escape }}</a>
+          {%- endif -%}
+          <div class="vibe-landing__mobile-socials">
+            {%- if instagram_url != blank -%}
+              <a href="{{ instagram_url }}" target="_blank" rel="noopener noreferrer" class="vibe-landing__mobile-social-link">{{ 'general.social.instagram' | t }}</a>
+            {%- endif -%}
+            {%- if facebook_url != blank -%}
+              <a href="{{ facebook_url }}" target="_blank" rel="noopener noreferrer" class="vibe-landing__mobile-social-link">{{ 'general.social.facebook' | t }}</a>
+            {%- endif -%}
+          </div>
+          <button type="button" class="vibe-landing__mobile-cta" data-vl-open-modal>
+            {{ section.settings.book_cta_label | escape }}
+          </button>
+        </div>
+      </div>
+
+      <div class="vibe-landing__hero-copy">
+        <h1 class="vibe-landing__hero-title vibe-landing__hero-enter vibe-landing__hero-enter--1">
+          {{ section.settings.hero_heading_line1 | escape }}
+          <span class="vibe-landing__hero-title-sub">{{ section.settings.hero_heading_line2 | escape }}</span>
+        </h1>
+        <p class="vibe-landing__hero-desc vibe-landing__hero-enter vibe-landing__hero-enter--2">
+          {{ section.settings.hero_subtext | escape }}
+        </p>
+
+        <div class="vibe-landing__hero-ctas vibe-landing__hero-enter vibe-landing__hero-enter--3">
+          {%- if section.settings.hero_secondary_cta != blank -%}
+            <a href="{{ secondary_url }}" class="vibe-landing__btn-glass">
+              {{ section.settings.hero_secondary_cta | escape }}
+            </a>
+          {%- endif -%}
+          <button type="button" class="vibe-landing__cta-arrow vibe-landing__cta-lime" data-vl-open-modal>
+            <span>{{ section.settings.book_cta_label | escape }}</span>
+            <span class="vibe-landing__cta-badge vibe-landing__cta-badge--ink" aria-hidden="true">
+              {% render 'vl-icon', name: 'arrow_up_right', size: 14 %}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="vibe-landing__arc-section vibe-landing__hero-enter vibe-landing__hero-enter--4">
+          <div
+            class="vibe-landing__fan-mask"
+            data-vl-fan-mask
+            tabindex="0"
+            aria-label="{{ 'general.accessibility.arc_carousel_label' | t }}"
+          >
+            <div class="vibe-landing__fan-stage">
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'hero_card' -%}
+                  {%- liquid
+                    assign card_style = block.settings.style | default: 'light_tags'
+                    assign card_size = block.settings.card_size | default: 'sm'
+                    assign has_photo = false
+                    if block.settings.cover_image != blank
+                      assign has_photo = true
+                      assign card_img_alt = block.settings.cover_image.alt | default: block.settings.title
+                    endif
+                    assign tag_list = ''
+                    if block.settings.tags != blank
+                      assign tag_list = block.settings.tags | split: ','
+                    endif
+                  -%}
+                  <div class="vibe-landing__arc-card" data-vl-arc-card {{ block.shopify_attributes }}>
+                    <div class="vibe-landing__arc-size--{{ card_size }}">
+                      {%- case card_style -%}
+                        {%- when 'emerald' -%}
+                          <div class="vibe-landing__arc-inner vibe-landing__arc-card--emerald{% if has_photo %} vibe-landing__arc-inner--photo{% endif %}">
+                            {%- if has_photo -%}
+                              {{ block.settings.cover_image | image_url: width: 420 | image_tag: class: 'vibe-landing__arc-bg-img', loading: 'eager', alt: card_img_alt }}
+                              <div class="vibe-landing__arc-photo-scrim" aria-hidden="true"></div>
+                            {%- endif -%}
+                            <div class="vibe-landing__arc-row vibe-landing__arc-layer">
+                              {%- if block.settings.icon != 'none' -%}
+                                <span class="vibe-landing__arc-icon-round">{% render 'vl-icon', name: block.settings.icon, size: 14 %}</span>
+                              {%- endif -%}
+                              {%- if block.settings.badge_text != blank -%}
+                                <span class="vibe-landing__arc-kicker vibe-landing__arc-kicker--emerald{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.badge_text | escape }}</span>
+                              {%- endif -%}
+                            </div>
+                            <div class="vibe-landing__arc-layer">
+                              {%- if block.settings.eyebrow != blank -%}
+                                <p class="vibe-landing__arc-label vibe-landing__arc-label--emerald{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.eyebrow | escape }}</p>
+                              {%- endif -%}
+                              <p class="vibe-landing__arc-value vibe-landing__arc-value--emerald{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.title | escape }}</p>
+                              {%- if block.settings.subtitle != blank -%}
+                                <p class="vibe-landing__arc-note vibe-landing__arc-note--emerald{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.subtitle | escape }}</p>
+                              {%- endif -%}
+                            </div>
+                          </div>
+
+                        {%- when 'light_bar' -%}
+                          <div class="vibe-landing__arc-inner vibe-landing__arc-card--light{% if has_photo %} vibe-landing__arc-inner--photo{% endif %}">
+                            {%- if has_photo -%}
+                              {{ block.settings.cover_image | image_url: width: 420 | image_tag: class: 'vibe-landing__arc-bg-img', loading: 'eager', alt: card_img_alt }}
+                              <div class="vibe-landing__arc-photo-scrim" aria-hidden="true"></div>
+                            {%- endif -%}
+                            <div class="vibe-landing__arc-head-bar vibe-landing__arc-layer">
+                              <span>{{ block.settings.badge_text | escape }}</span>
+                              <span class="vibe-landing__arc-dot" aria-hidden="true"></span>
+                            </div>
+                            <div class="vibe-landing__arc-body vibe-landing__arc-layer">
+                              <div>
+                                {%- if block.settings.eyebrow != blank -%}
+                                  <p class="vibe-landing__arc-label{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.eyebrow | escape }}</p>
+                                {%- endif -%}
+                                <p class="vibe-landing__arc-value vibe-landing__arc-value--price vibe-landing__tabular{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.title | escape }}</p>
+                              </div>
+                              {%- if tag_list != blank -%}
+                                <div class="vibe-landing__arc-tags">
+                                  {%- for raw_tag in tag_list -%}
+                                    {%- assign clean_tag = raw_tag | strip -%}
+                                    {%- if clean_tag != blank -%}
+                                      <span class="vibe-landing__arc-tag{% if forloop.last %} vibe-landing__arc-tag--lime{% endif %}">{{ clean_tag | escape }}</span>
+                                    {%- endif -%}
+                                  {%- endfor -%}
+                                </div>
+                              {%- endif -%}
+                            </div>
+                          </div>
+
+                        {%- when 'glass_blue' -%}
+                          <div class="vibe-landing__arc-inner vibe-landing__arc-card--glass-blue vibe-landing__glass-sheen{% if has_photo %} vibe-landing__arc-inner--photo{% endif %}">
+                            {%- if has_photo -%}
+                              {{ block.settings.cover_image | image_url: width: 420 | image_tag: class: 'vibe-landing__arc-bg-img', loading: 'eager', alt: card_img_alt }}
+                              <div class="vibe-landing__arc-photo-scrim" aria-hidden="true"></div>
+                            {%- endif -%}
+                            {%- if block.settings.icon != 'none' -%}
+                              <div class="vibe-landing__arc-icon-clock vibe-landing__arc-layer">{% render 'vl-icon', name: block.settings.icon, size: 17 %}</div>
+                            {%- endif -%}
+                            <p class="vibe-landing__arc-value vibe-landing__arc-value--white vibe-landing__arc-layer">{{ block.settings.title | escape }}</p>
+                            {%- if block.settings.highlight_text != blank -%}
+                              <p class="vibe-landing__arc-note vibe-landing__arc-note--lime vibe-landing__tabular vibe-landing__arc-layer">{{ block.settings.highlight_text | escape }}</p>
+                            {%- endif -%}
+                            {%- if block.settings.subtitle != blank -%}
+                              <p class="vibe-landing__arc-note vibe-landing__arc-note--light vibe-landing__arc-layer">{{ block.settings.subtitle | escape }}</p>
+                            {%- endif -%}
+                          </div>
+
+                        {%- when 'dark_sale' -%}
+                          <div class="vibe-landing__arc-inner vibe-landing__arc-card--dark{% if has_photo %} vibe-landing__arc-inner--photo{% endif %}">
+                            {%- if has_photo -%}
+                              {{ block.settings.cover_image | image_url: width: 420 | image_tag: class: 'vibe-landing__arc-bg-img', loading: 'eager', alt: card_img_alt }}
+                              <div class="vibe-landing__arc-photo-scrim" aria-hidden="true"></div>
+                            {%- endif -%}
+                            <div class="vibe-landing__arc-row vibe-landing__arc-layer">
+                              <span class="vibe-landing__arc-kicker vibe-landing__arc-kicker--lime">{{ block.settings.badge_text | escape }}</span>
+                              <span class="vibe-landing__arc-dot vibe-landing__arc-dot--pulse" aria-hidden="true"></span>
+                            </div>
+                            <div class="vibe-landing__arc-layer">
+                              <p class="vibe-landing__arc-deal-title">{{ block.settings.title | escape }}</p>
+                              <p class="vibe-landing__arc-note vibe-landing__arc-note--light">
+                                {{ block.settings.eyebrow | escape }}
+                                <span class="vibe-landing__arc-deal-price vibe-landing__tabular">{{ block.settings.highlight_text | escape }}</span>
+                              </p>
+                            </div>
+                            {%- if block.settings.link_label != blank -%}
+                              <a href="{{ block.settings.link | default: '#PadelxShop' }}" class="vibe-landing__arc-deal-link vibe-landing__arc-layer">{{ block.settings.link_label | escape }}</a>
+                            {%- endif -%}
+                          </div>
+
+                        {%- when 'rating' -%}
+                          <div class="vibe-landing__arc-inner vibe-landing__arc-card--light vibe-landing__arc-card--padded{% if has_photo %} vibe-landing__arc-inner--photo{% endif %}">
+                            {%- if has_photo -%}
+                              {{ block.settings.cover_image | image_url: width: 420 | image_tag: class: 'vibe-landing__arc-bg-img', loading: 'eager', alt: card_img_alt }}
+                              <div class="vibe-landing__arc-photo-scrim" aria-hidden="true"></div>
+                            {%- endif -%}
+                            <div class="vibe-landing__arc-row vibe-landing__arc-layer">
+                              <span class="vibe-landing__arc-label vibe-landing__arc-label--dark{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.badge_text | escape }}</span>
+                              <span class="vibe-landing__arc-star">{% render 'vl-icon', name: 'star', size: 14 %}</span>
+                            </div>
+                            <div class="vibe-landing__arc-layer">
+                              <p class="vibe-landing__arc-value vibe-landing__arc-value--lg vibe-landing__tabular{% if has_photo %} vibe-landing__text-on-photo{% endif %}">
+                                {{- block.settings.title | escape -}}
+                                {%- if block.settings.value_suffix != blank -%}
+                                  <span class="vibe-landing__arc-value-dim">{{ block.settings.value_suffix | escape }}</span>
+                                {%- endif -%}
+                              </p>
+                              {%- if block.settings.subtitle != blank -%}
+                                <p class="vibe-landing__arc-note vibe-landing__tabular{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.subtitle | escape }}</p>
+                              {%- endif -%}
+                            </div>
+                            {%- if block.settings.show_stars -%}
+                              <div class="vibe-landing__stars vibe-landing__arc-layer" aria-hidden="true">★★★★★</div>
+                            {%- endif -%}
+                          </div>
+
+                        {%- when 'frost_location' -%}
+                          <div class="vibe-landing__arc-inner vibe-landing__arc-card--frost{% if has_photo %} vibe-landing__arc-inner--photo{% endif %}">
+                            {%- if has_photo -%}
+                              {{ block.settings.cover_image | image_url: width: 420 | image_tag: class: 'vibe-landing__arc-bg-img', loading: 'eager', alt: card_img_alt }}
+                              <div class="vibe-landing__arc-photo-scrim" aria-hidden="true"></div>
+                            {%- endif -%}
+                            {%- if block.settings.icon != 'none' -%}
+                              <span class="vibe-landing__arc-icon-pin vibe-landing__arc-layer">{% render 'vl-icon', name: block.settings.icon, size: 14 %}</span>
+                            {%- endif -%}
+                            <div class="vibe-landing__arc-layer">
+                              {%- if block.settings.eyebrow != blank -%}
+                                <p class="vibe-landing__arc-label vibe-landing__arc-label--muted{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.eyebrow | escape }}</p>
+                              {%- endif -%}
+                              <p class="vibe-landing__arc-value vibe-landing__arc-value--sm{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.title | escape }}</p>
+                              {%- if block.settings.subtitle != blank -%}
+                                <p class="vibe-landing__arc-note{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.subtitle | escape }}</p>
+                              {%- endif -%}
+                            </div>
+                          </div>
+
+                        {%- else -%}
+                          <div class="vibe-landing__arc-inner vibe-landing__arc-card--light vibe-landing__arc-card--padded{% if has_photo %} vibe-landing__arc-inner--photo{% endif %}">
+                            {%- if has_photo -%}
+                              {{ block.settings.cover_image | image_url: width: 420 | image_tag: class: 'vibe-landing__arc-bg-img', loading: 'eager', alt: card_img_alt }}
+                              <div class="vibe-landing__arc-photo-scrim" aria-hidden="true"></div>
+                            {%- endif -%}
+                            {%- if tag_list != blank -%}
+                              <div class="vibe-landing__arc-tags vibe-landing__arc-layer">
+                                {%- for raw_tag in tag_list -%}
+                                  {%- assign clean_tag = raw_tag | strip -%}
+                                  {%- if clean_tag != blank -%}
+                                    {%- assign tag_mod = forloop.index | modulo: 3 -%}
+                                    <span class="vibe-landing__arc-tag{% if tag_mod == 1 %} vibe-landing__arc-tag--sky{% elsif tag_mod == 2 %} vibe-landing__arc-tag--outline{% else %} vibe-landing__arc-tag--lime{% endif %}">{{ clean_tag | escape }}</span>
+                                  {%- endif -%}
+                                {%- endfor -%}
+                              </div>
+                            {%- endif -%}
+                            <div class="vibe-landing__arc-layer">
+                              {%- if block.settings.eyebrow != blank -%}
+                                <p class="vibe-landing__arc-label{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.eyebrow | escape }}</p>
+                              {%- endif -%}
+                              <p class="vibe-landing__arc-value vibe-landing__arc-value--lg vibe-landing__tabular{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.title | escape }}</p>
+                              {%- if block.settings.subtitle != blank -%}
+                                <p class="vibe-landing__arc-note{% if has_photo %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.subtitle | escape }}</p>
+                              {%- endif -%}
+                            </div>
+                          </div>
+                      {%- endcase -%}
+                    </div>
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </div>
+        </div>
+      {%- endif -%}
+    </section>
+  </div>
+
+  {%- comment -%} Shared Booking Modal {%- endcomment -%}
+  <div
+    class="vibe-landing__modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="PadelxBookTitle-{{ section.id }}"
+    data-vl-modal
+    hidden
+  >
+    <div class="vibe-landing__modal-panel">
+      <button type="button" class="vibe-landing__modal-close" aria-label="{{ 'general.accessibility.close_modal' | t }}" data-vl-modal-close>
+        {% render 'vl-icon', name: 'close', size: 16 %}
+      </button>
+
+      <span class="vibe-landing__modal-chip">{{ section.settings.venue_short | escape }}</span>
+      <h3 id="PadelxBookTitle-{{ section.id }}" class="vibe-landing__modal-title">{{ section.settings.modal_title | escape }}</h3>
+      <p class="vibe-landing__modal-sub">
+        {{ section.settings.short_address | escape }} • {{ 'sections.vibe_landing.modal.daily_label' | t }} {{ section.settings.hours_short | escape }}
+      </p>
+
+      <div class="vibe-landing__modal-actions">
+        <a href="{{ booking_url }}" target="_blank" rel="noopener noreferrer" class="vibe-landing__modal-action vibe-landing__modal-action--primary">
+          <span>{{ section.settings.modal_primary_label | escape }}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="{{ phone_href }}" class="vibe-landing__modal-action vibe-landing__modal-action--soft">
+          <span>{{ 'sections.vibe_landing.modal.call_prefix' | t }} {{ section.settings.phone_display | escape }}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="mailto:{{ section.settings.email | escape }}" class="vibe-landing__modal-action vibe-landing__modal-action--soft">
+          <span>{{ 'sections.vibe_landing.modal.email_prefix' | t }} {{ section.settings.email | escape }}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.padelx_hero.name",
+  "tag": "section",
+  "class": "padelx-hero-section",
+  "settings": [
+    { "type": "header", "content": "t:sections.padelx_hero.settings.header_brand.content" },
+    { "type": "text", "id": "brand_name", "label": "t:sections.padelx_hero.settings.brand_name.label", "default": "PadelX South Africa" },
+    { "type": "text", "id": "brand_prefix", "label": "t:sections.padelx_hero.settings.brand_prefix.label", "default": "Padel" },
+    { "type": "text", "id": "brand_highlight", "label": "t:sections.padelx_hero.settings.brand_highlight.label", "default": "X" },
+    { "type": "text", "id": "nav_1_label", "label": "t:sections.padelx_hero.settings.nav_1_label.label", "default": "Home" },
+    { "type": "url", "id": "nav_1_url", "label": "t:sections.padelx_hero.settings.nav_1_url.label" },
+    { "type": "text", "id": "nav_2_label", "label": "t:sections.padelx_hero.settings.nav_2_label.label", "default": "Shop Brands" },
+    { "type": "url", "id": "nav_2_url", "label": "t:sections.padelx_hero.settings.nav_2_url.label" },
+    { "type": "text", "id": "nav_3_label", "label": "t:sections.padelx_hero.settings.nav_3_label.label", "default": "About Club" },
+    { "type": "url", "id": "nav_3_url", "label": "t:sections.padelx_hero.settings.nav_3_url.label" },
+    { "type": "text", "id": "nav_4_label", "label": "t:sections.padelx_hero.settings.nav_4_label.label", "default": "Experience" },
+    { "type": "url", "id": "nav_4_url", "label": "t:sections.padelx_hero.settings.nav_4_url.label" },
+    { "type": "url", "id": "instagram_url", "label": "t:sections.padelx_hero.settings.instagram_url.label" },
+    { "type": "url", "id": "facebook_url", "label": "t:sections.padelx_hero.settings.facebook_url.label" },
+    { "type": "header", "content": "t:sections.padelx_hero.settings.header_hero.content" },
+    { "type": "image_picker", "id": "hero_bg_image", "label": "t:sections.padelx_hero.settings.hero_bg_image.label", "info": "t:sections.padelx_hero.settings.hero_bg_image.info" },
+    { "type": "text", "id": "hero_heading_line1", "label": "t:sections.padelx_hero.settings.hero_heading_line1.label", "default": "Where the game" },
+    { "type": "text", "id": "hero_heading_line2", "label": "t:sections.padelx_hero.settings.hero_heading_line2.label", "default": "comes alive" },
+    { "type": "textarea", "id": "hero_subtext", "label": "t:sections.padelx_hero.settings.hero_subtext.label", "default": "Premium indoor padel courts, top international racket brands, and a passionate community at PadelX South Africa." },
+    { "type": "text", "id": "hero_secondary_cta", "label": "t:sections.padelx_hero.settings.hero_secondary_cta.label", "default": "Shop Rackets" },
+    { "type": "url", "id": "hero_secondary_url", "label": "t:sections.padelx_hero.settings.hero_secondary_url.label" },
+    { "type": "text", "id": "book_cta_label", "label": "t:sections.padelx_hero.settings.book_cta_label.label", "default": "Book a Court" },
+    { "type": "header", "content": "t:sections.padelx_hero.settings.header_modal.content" },
+    { "type": "text", "id": "venue_short", "label": "t:sections.padelx_hero.settings.venue_short.label", "default": "Somerset West" },
+    { "type": "text", "id": "modal_title", "label": "t:sections.padelx_hero.settings.modal_title.label", "default": "Book at PadelX" },
+    { "type": "text", "id": "short_address", "label": "t:sections.padelx_hero.settings.short_address.label", "default": "12 Pacific Close, Somerset Crossing" },
+    { "type": "text", "id": "hours_short", "label": "t:sections.padelx_hero.settings.hours_short.label", "default": "06:00–22:00" },
+    { "type": "text", "id": "modal_primary_label", "label": "t:sections.padelx_hero.settings.modal_primary_label.label", "default": "Book Online on padelx.co.za" },
+    { "type": "url", "id": "booking_url", "label": "t:sections.padelx_hero.settings.booking_url.label" },
+    { "type": "text", "id": "phone_display", "label": "t:sections.padelx_hero.settings.phone_display.label", "default": "072 188 5925" },
+    { "type": "text", "id": "phone_href", "label": "t:sections.padelx_hero.settings.phone_href.label", "default": "tel:+27721885925" },
+    { "type": "text", "id": "email", "label": "t:sections.padelx_hero.settings.email.label", "default": "info@padelx.co.za" },
+    { "type": "header", "content": "t:sections.padelx_hero.settings.header_colors.content" },
+    { "type": "color", "id": "bg_color", "label": "t:sections.padelx_hero.settings.bg_color.label" },
+    { "type": "color", "id": "ink_color", "label": "t:sections.padelx_hero.settings.ink_color.label" },
+    { "type": "color", "id": "accent_color", "label": "t:sections.padelx_hero.settings.accent_color.label" },
+    { "type": "color", "id": "accent_hover_color", "label": "t:sections.padelx_hero.settings.accent_hover_color.label" },
+    { "type": "color", "id": "blue_color", "label": "t:sections.padelx_hero.settings.blue_color.label" }
+  ],
+  "blocks": [
+    {
+      "type": "hero_card",
+      "name": "t:sections.padelx_hero.blocks.hero_card.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "t:sections.padelx_hero.blocks.hero_card.settings.style.label",
+          "default": "light_tags",
+          "options": [
+            { "value": "emerald", "label": "t:sections.padelx_hero.blocks.hero_card.settings.style.options.emerald" },
+            { "value": "light_bar", "label": "t:sections.padelx_hero.blocks.hero_card.settings.style.options.light_bar" },
+            { "value": "light_tags", "label": "t:sections.padelx_hero.blocks.hero_card.settings.style.options.light_tags" },
+            { "value": "glass_blue", "label": "t:sections.padelx_hero.blocks.hero_card.settings.style.options.glass_blue" },
+            { "value": "dark_sale", "label": "t:sections.padelx_hero.blocks.hero_card.settings.style.options.dark_sale" },
+            { "value": "rating", "label": "t:sections.padelx_hero.blocks.hero_card.settings.style.options.rating" },
+            { "value": "frost_location", "label": "t:sections.padelx_hero.blocks.hero_card.settings.style.options.frost_location" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "card_size",
+          "label": "t:sections.padelx_hero.blocks.hero_card.settings.card_size.label",
+          "default": "sm",
+          "options": [
+            { "value": "sm", "label": "t:sections.padelx_hero.blocks.hero_card.settings.card_size.options.sm" },
+            { "value": "md", "label": "t:sections.padelx_hero.blocks.hero_card.settings.card_size.options.md" },
+            { "value": "lg", "label": "t:sections.padelx_hero.blocks.hero_card.settings.card_size.options.lg" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.padelx_hero.blocks.hero_card.settings.icon.label",
+          "default": "check",
+          "options": [
+            { "value": "none", "label": "t:sections.padelx_hero.blocks.hero_card.settings.icon.options.none" },
+            { "value": "check", "label": "t:sections.padelx_hero.blocks.hero_card.settings.icon.options.check" },
+            { "value": "clock", "label": "t:sections.padelx_hero.blocks.hero_card.settings.icon.options.clock" },
+            { "value": "star", "label": "t:sections.padelx_hero.blocks.hero_card.settings.icon.options.star" },
+            { "value": "pin", "label": "t:sections.padelx_hero.blocks.hero_card.settings.icon.options.pin" },
+            { "value": "court", "label": "t:sections.padelx_hero.blocks.hero_card.settings.icon.options.court" },
+            { "value": "bag", "label": "t:sections.padelx_hero.blocks.hero_card.settings.icon.options.bag" }
+          ]
+        },
+        { "type": "text", "id": "badge_text", "label": "t:sections.padelx_hero.blocks.hero_card.settings.badge_text.label" },
+        { "type": "text", "id": "eyebrow", "label": "t:sections.padelx_hero.blocks.hero_card.settings.eyebrow.label" },
+        { "type": "text", "id": "title", "label": "t:sections.padelx_hero.blocks.hero_card.settings.title.label", "default": "Card title" },
+        { "type": "text", "id": "value_suffix", "label": "t:sections.padelx_hero.blocks.hero_card.settings.value_suffix.label" },
+        { "type": "text", "id": "highlight_text", "label": "t:sections.padelx_hero.blocks.hero_card.settings.highlight_text.label" },
+        { "type": "text", "id": "subtitle", "label": "t:sections.padelx_hero.blocks.hero_card.settings.subtitle.label" },
+        { "type": "text", "id": "tags", "label": "t:sections.padelx_hero.blocks.hero_card.settings.tags.label", "info": "t:sections.padelx_hero.blocks.hero_card.settings.tags.info" },
+        { "type": "checkbox", "id": "show_stars", "label": "t:sections.padelx_hero.blocks.hero_card.settings.show_stars.label", "default": false },
+        { "type": "image_picker", "id": "cover_image", "label": "t:sections.padelx_hero.blocks.hero_card.settings.cover_image.label", "info": "t:sections.padelx_hero.blocks.hero_card.settings.cover_image.info" },
+        { "type": "text", "id": "link_label", "label": "t:sections.padelx_hero.blocks.hero_card.settings.link_label.label" },
+        { "type": "url", "id": "link", "label": "t:sections.padelx_hero.blocks.hero_card.settings.link.label" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.padelx_hero.presets.name",
+      "blocks": [
+        { "type": "hero_card", "settings": { "style": "emerald", "card_size": "sm", "icon": "check", "badge_text": "Coaching", "eyebrow": "Private lessons", "title": "Get Coached", "subtitle": "1-on-1 & groups" } },
+        { "type": "hero_card", "settings": { "style": "light_bar", "card_size": "sm", "icon": "none", "badge_text": "Corporate", "eyebrow": "Host your team", "title": "Corporate Events", "tags": "Teams, Catering" } },
+        { "type": "hero_card", "settings": { "style": "light_tags", "card_size": "md", "icon": "none", "eyebrow": "Book for kids", "title": "Kids Parties", "subtitle": "Safe play & fun", "tags": "Birthdays, Indoor" } },
+        { "type": "hero_card", "settings": { "style": "glass_blue", "card_size": "lg", "icon": "clock", "title": "Open Daily", "highlight_text": "06:00 – 22:00", "subtitle": "Mon – Sun" } },
+        { "type": "hero_card", "settings": { "style": "dark_sale", "card_size": "md", "icon": "none", "badge_text": "Weekly", "title": "Weekly Tournaments", "eyebrow": "All skill levels welcome", "link_label": "Enter now →" } },
+        { "type": "hero_card", "settings": { "style": "light_bar", "card_size": "sm", "icon": "none", "badge_text": "Pro Shop", "eyebrow": "Best gear", "title": "Top Brands", "tags": "HEAD, NOX, Adidas" } },
+        { "type": "hero_card", "settings": { "style": "frost_location", "card_size": "sm", "icon": "pin", "eyebrow": "Cape Town", "title": "Somerset West", "subtitle": "Somerset Crossing" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

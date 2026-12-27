@@ -87,36 +87,41 @@
        Feature Area: Accessible Booking Modal
     ---------------------------------------------------------------------- */
     #bindModal() {
-      const modal = this.#root.querySelector('[data-vl-modal]');
-      const closeBtn = this.#root.querySelector('[data-vl-modal-close]');
-      if (!modal) return;
+      const localModal = this.#root.querySelector('[data-vl-modal]');
+      const getModal = () => localModal || document.querySelector('[data-vl-modal]');
+      const triggers = this.#root.querySelectorAll('[data-vl-open-modal]');
 
       let lastFocused = null;
 
       const openModal = () => {
+        const modal = getModal();
+        if (!modal) return;
         lastFocused = document.activeElement;
         modal.hidden = false;
+        const closeBtn = modal.querySelector('[data-vl-modal-close]');
         if (closeBtn) closeBtn.focus();
       };
 
+      for (const btn of triggers) {
+        this.#listen(btn, 'click', openModal);
+      }
+
+      if (!localModal) return;
+      const closeBtn = localModal.querySelector('[data-vl-modal-close]');
+
       const closeModal = () => {
-        modal.hidden = true;
+        localModal.hidden = true;
         if (lastFocused && typeof lastFocused.focus === 'function') {
           lastFocused.focus();
         }
       };
 
-      const triggers = this.#root.querySelectorAll('[data-vl-open-modal]');
-      for (const btn of triggers) {
-        this.#listen(btn, 'click', openModal);
-      }
-
       this.#listen(closeBtn, 'click', closeModal);
-      this.#listen(modal, 'click', (event) => {
-        if (event.target === modal) closeModal();
+      this.#listen(localModal, 'click', (event) => {
+        if (event.target === localModal) closeModal();
       });
       this.#listen(document, 'keydown', (event) => {
-        if (event.key === 'Escape' && !modal.hidden) closeModal();
+        if (event.key === 'Escape' && !localModal.hidden) closeModal();
       });
     }
 

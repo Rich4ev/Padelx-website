@@ -24,88 +24,124 @@
     }
   },
   "sections": {
-    "vibe_landing": {
-      "name": "PadelX Landing Page",
-      "presets": {
-        "name": "PadelX Landing Page"
-      },
+    "padelx_hero": {
+      "name": "PadelX Hero",
+      "presets": { "name": "PadelX Hero" },
       "settings": {
-        "header_brand": { "content": "Brand & colors" },
-        "brand_name": { "label": "Full name" },
+        "header_brand": { "content": "Header & navigation" },
+        "brand_name": { "label": "Full brand name" },
         "brand_prefix": { "label": "Wordmark prefix" },
         "brand_highlight": { "label": "Wordmark accent" },
-        "bg_color": { "label": "Background override" },
-        "ink_color": { "label": "Ink override" },
-        "surface_color": { "label": "Surface override" },
-        "accent_color": { "label": "Accent override" },
-        "accent_hover_color": { "label": "Accent hover override" },
-        "blue_color": { "label": "Link blue override" },
-        "header_hero": { "content": "Hero" },
+        "nav_1_label": { "label": "Link 1 label" },
+        "nav_1_url": { "label": "Link 1 URL" },
+        "nav_2_label": { "label": "Link 2 label" },
+        "nav_2_url": { "label": "Link 2 URL" },
+        "nav_3_label": { "label": "Link 3 label" },
+        "nav_3_url": { "label": "Link 3 URL" },
+        "nav_4_label": { "label": "Link 4 label" },
+        "nav_4_url": { "label": "Link 4 URL" },
+        "instagram_url": { "label": "Instagram URL" },
+        "facebook_url": { "label": "Facebook URL" },
+        "header_hero": { "content": "Hero content" },
         "hero_bg_image": {
-          "label": "Background photo",
+          "label": "Background image",
           "info": "Uses bundled padelx-hero.jpg when empty."
         },
         "hero_heading_line1": { "label": "Headline line 1" },
         "hero_heading_line2": { "label": "Headline line 2" },
         "hero_subtext": { "label": "Description" },
         "hero_secondary_cta": { "label": "Secondary button" },
-        "book_cta_label": { "label": "Booking button" },
-        "header_shop": { "content": "Shop slider" },
-        "shop_heading": { "label": "Heading" },
-        "shop_all_label": { "label": "Button label" },
-        "shop_all_url": { "label": "Collection link" },
-        "header_about": { "content": "About club & stats" },
-        "about_heading_start": { "label": "Heading start" },
-        "about_heading_mid": { "label": "Heading middle" },
-        "about_heading_end": { "label": "Heading end" },
-        "about_image": {
-          "label": "Photo card image",
-          "info": "Uses bundled padelx-indoor.jpg when empty."
-        },
-        "about_chip": { "label": "Photo badge" },
-        "open_hours_count": { "label": "Daily open hours" },
-        "open_hours_note": { "label": "Hours note" },
-        "rating_value": { "label": "Google rating" },
-        "review_count": { "label": "Review count" },
-        "review_quote": { "label": "Review quote" },
-        "review_author": { "label": "Review author" },
-        "brands_stat_number": { "label": "Brands count" },
-        "brands_stat_note": { "label": "Brands summary" },
-        "header_services": { "content": "Experience cards" },
-        "services_heading": { "label": "Heading" },
-        "services_subtext": { "label": "Subheading" },
-        "service1_title": { "label": "Card 1 title" },
-        "service1_text": { "label": "Card 1 description" },
-        "service2_title": { "label": "Card 2 title" },
-        "service2_text": { "label": "Card 2 description" },
-        "service3_title": { "label": "Card 3 title" },
-        "service3_text": { "label": "Card 3 description" },
-        "service3_image": {
-          "label": "Card 3 photo",
-          "info": "Uses bundled padelx-racket.jpg when empty."
-        },
-        "header_contact": { "content": "Contact, modal & footer" },
-        "show_footer": {
-          "label": "Show section footer",
-          "info": "Disable if your theme renders a global footer."
-        },
-        "footer_monogram": { "label": "Footer monogram" },
-        "venue_short": { "label": "Venue short name" },
-        "city_label": { "label": "City" },
-        "short_address": { "label": "Short address" },
-        "address": { "label": "Full address" },
-        "hours_short": { "label": "Hours (short)" },
-        "hours_full": { "label": "Hours (full)" },
+        "hero_secondary_url": { "label": "Secondary button link" },
+        "book_cta_label": { "label": "Primary booking button" },
+        "header_modal": { "content": "Booking modal" },
+        "venue_short": { "label": "Venue badge" },
+        "modal_title": { "label": "Modal heading" },
+        "short_address": { "label": "Address line" },
+        "hours_short": { "label": "Daily hours" },
+        "modal_primary_label": { "label": "Primary link label" },
+        "booking_url": { "label": "Booking URL" },
         "phone_display": { "label": "Phone display" },
         "phone_href": { "label": "Phone link" },
-        "email": { "label": "Email" },
-        "booking_url": { "label": "Booking link" },
-        "instagram_url": { "label": "Instagram link" },
-        "facebook_url": { "label": "Facebook link" },
-        "modal_title": { "label": "Modal heading" },
-        "modal_primary_label": { "label": "Modal primary link" },
-        "copyright_text": { "label": "Copyright" },
-        "footer_tagline": { "label": "Tagline" }
+        "email": { "label": "Email address" },
+        "header_colors": { "content": "Colors" },
+        "bg_color": { "label": "Background" },
+        "ink_color": { "label": "Primary ink" },
+        "accent_color": { "label": "Accent lime" },
+        "accent_hover_color": { "label": "Accent hover" },
+        "blue_color": { "label": "Link blue" }
+      },
+      "blocks": {
+        "hero_card": {
+          "name": "Hero scrolling card",
+          "settings": {
+            "style": {
+              "label": "Card style",
+              "options": {
+                "emerald": "Emerald indoor",
+                "light_bar": "White with dark header",
+                "light_tags": "White with tags",
+                "glass_blue": "Glass blue featured",
+                "dark_sale": "Dark highlight",
+                "rating": "Rating card",
+                "frost_location": "Frosted location"
+              }
+            },
+            "card_size": {
+              "label": "Card size",
+              "options": {
+                "sm": "Small",
+                "md": "Medium",
+                "lg": "Featured large"
+              }
+            },
+            "icon": {
+              "label": "Icon",
+              "options": {
+                "none": "None",
+                "check": "Check",
+                "clock": "Clock",
+                "star": "Star",
+                "pin": "Location pin",
+                "court": "Court",
+                "bag": "Bag"
+              }
+            },
+            "badge_text": { "label": "Top label or bar title" },
+            "eyebrow": { "label": "Eyebrow text" },
+            "title": { "label": "Main title or value" },
+            "value_suffix": { "label": "Value suffix (e.g. /5)" },
+            "subtitle": { "label": "Bottom caption" },
+            "highlight_text": { "label": "Highlighted text" },
+            "tags": {
+              "label": "Tags",
+              "info": "Comma-separated tags (e.g. Gravity, Speed, Coello)."
+            },
+            "show_stars": { "label": "Show 5 stars" },
+            "cover_image": {
+              "label": "Optional card image",
+              "info": "Displays a photo background behind card text."
+            },
+            "link_label": { "label": "Link label" },
+            "link": { "label": "Link URL" }
+          }
+        }
+      }
+    },
+    "padelx_brands": {
+      "name": "PadelX Brand Slider",
+      "presets": { "name": "PadelX Brand Slider" },
+      "settings": {
+        "header_content": { "content": "Section content" },
+        "anchor_id": { "label": "Anchor ID" },
+        "heading": { "label": "Heading" },
+        "button_label": { "label": "Button label" },
+        "button_url": { "label": "Collection link" },
+        "header_colors": { "content": "Colors" },
+        "bg_color": { "label": "Background" },
+        "ink_color": { "label": "Primary ink" },
+        "accent_color": { "label": "Accent lime" },
+        "accent_hover_color": { "label": "Accent hover" },
+        "blue_color": { "label": "Status link blue" }
       },
       "blocks": {
         "brand_card": {
@@ -114,8 +150,8 @@
             "title": { "label": "Brand name" },
             "subtitle": { "label": "Price or subtitle" },
             "cover_image": {
-              "label": "Cover photo",
-              "info": "Overrides the bundled fallback asset."
+              "label": "Cover image",
+              "info": "Overrides the bundled fallback image."
             },
             "fallback_asset": {
               "label": "Fallback asset filename",
@@ -124,10 +160,167 @@
             "link": { "label": "Destination link" },
             "variant_id": {
               "label": "Shopify Variant ID",
-              "info": "Optional numeric ID to display + Add using /cart/add.js."
+              "info": "Optional numeric ID to show + Add using /cart/add.js."
             }
           }
         }
+      }
+    },
+    "padelx_about": {
+      "name": "PadelX About Club",
+      "presets": { "name": "PadelX About Club" },
+      "settings": {
+        "header_content": { "content": "Heading" },
+        "anchor_id": { "label": "Anchor ID" },
+        "heading_start": { "label": "Heading start" },
+        "heading_mid": { "label": "Heading middle" },
+        "heading_end": { "label": "Heading end" },
+        "show_badges": { "label": "Show pulsing icon badges" },
+        "header_colors": { "content": "Colors" },
+        "bg_color": { "label": "Background" },
+        "ink_color": { "label": "Primary ink" },
+        "surface_color": { "label": "Card surface" },
+        "accent_color": { "label": "Accent lime" }
+      },
+      "blocks": {
+        "photo_stat_card": {
+          "name": "Photo stat card",
+          "settings": {
+            "image": {
+              "label": "Card image",
+              "info": "Uses bundled padelx-indoor.jpg when empty."
+            },
+            "fallback_asset": { "label": "Fallback asset filename" },
+            "chip": { "label": "Top badge" },
+            "stat_number": { "label": "Counter number" },
+            "stat_suffix": { "label": "Counter suffix" },
+            "description": { "label": "Description" }
+          }
+        },
+        "review_card": {
+          "name": "Review card",
+          "settings": {
+            "label": { "label": "Label" },
+            "rating": { "label": "Score" },
+            "rating_denom": { "label": "Scale suffix" },
+            "review_meta": { "label": "Subtext" },
+            "stars": { "label": "Star count" },
+            "quote": { "label": "Quote" },
+            "author": { "label": "Author" },
+            "image": { "label": "Optional photo" }
+          }
+        },
+        "highlight_card": {
+          "name": "Highlight card",
+          "settings": {
+            "theme": {
+              "label": "Card theme",
+              "options": {
+                "lime": "Lime accent",
+                "dark": "Dark ink",
+                "surface": "Soft surface"
+              }
+            },
+            "label": { "label": "Label" },
+            "stat_number": { "label": "Counter number" },
+            "stat_suffix": { "label": "Counter suffix" },
+            "description": { "label": "Description" },
+            "image": { "label": "Optional photo" }
+          }
+        },
+        "contact_card": {
+          "name": "Contact strip card",
+          "settings": {
+            "kicker": { "label": "Small label" },
+            "value": { "label": "Phone or text" },
+            "link": { "label": "Link URL" },
+            "chip": { "label": "Right badge" }
+          }
+        }
+      }
+    },
+    "padelx_services": {
+      "name": "PadelX Services",
+      "presets": { "name": "PadelX Services" },
+      "settings": {
+        "header_content": { "content": "Heading & button" },
+        "anchor_id": { "label": "Anchor ID" },
+        "heading": { "label": "Heading" },
+        "subtext": { "label": "Subheading" },
+        "cta_label": { "label": "Button label" },
+        "cta_url": {
+          "label": "Optional button URL",
+          "info": "Leave blank to open the booking modal."
+        },
+        "header_colors": { "content": "Colors" },
+        "bg_color": { "label": "Background" },
+        "ink_color": { "label": "Primary ink" },
+        "surface_color": { "label": "Outer tray color" },
+        "accent_color": { "label": "Accent lime" },
+        "blue_color": { "label": "Link blue" }
+      },
+      "blocks": {
+        "service_card": {
+          "name": "Service card",
+          "settings": {
+            "width": {
+              "label": "Card width",
+              "options": {
+                "3": "Quarter (3 cols)",
+                "4": "Third (4 cols)",
+                "6": "Wide split (6 cols)",
+                "12": "Full width (12 cols)"
+              }
+            },
+            "icon": {
+              "label": "Icon",
+              "options": {
+                "court": "Court",
+                "coffee": "Lounge cup",
+                "bag": "Pro shop bag",
+                "check": "Check",
+                "clock": "Clock",
+                "star": "Star",
+                "pin": "Pin",
+                "layers": "Layers"
+              }
+            },
+            "title": { "label": "Title" },
+            "description": { "label": "Description" },
+            "image": {
+              "label": "Card image",
+              "info": "Pick an image to display inside this card."
+            },
+            "fallback_asset": {
+              "label": "Fallback asset filename",
+              "info": "Optional bundled file inside /assets (e.g. padelx-racket.jpg)."
+            },
+            "link_label": { "label": "Link label" },
+            "link": { "label": "Link URL" }
+          }
+        }
+      }
+    },
+    "padelx_footer": {
+      "name": "PadelX Footer",
+      "presets": { "name": "PadelX Footer" },
+      "settings": {
+        "header_content": { "content": "Club details" },
+        "monogram": { "label": "Badge monogram" },
+        "brand_name": { "label": "Brand name" },
+        "address": { "label": "Address" },
+        "hours": { "label": "Opening hours" },
+        "email": { "label": "Email" },
+        "phone_display": { "label": "Phone display" },
+        "phone_href": { "label": "Phone link" },
+        "instagram_url": { "label": "Instagram URL" },
+        "facebook_url": { "label": "Facebook URL" },
+        "copyright_text": { "label": "Copyright line" },
+        "tagline": { "label": "Tagline" },
+        "header_colors": { "content": "Colors" },
+        "bg_color": { "label": "Background" },
+        "ink_color": { "label": "Primary ink" },
+        "accent_color": { "label": "Accent lime" }
       }
     }
   }

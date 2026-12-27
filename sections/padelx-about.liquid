@@ -1,0 +1,276 @@
+{%- comment -%}
+  PadelX South Africa — Standalone About Club Section
+  Every card inside the About grid (photo stat, review, highlight, contact strip)
+  is its own editable Shopify block with image pickers.
+{%- endcomment -%}
+
+{{ 'vibe-landing.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'vibe-landing.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign anchor_id = section.settings.anchor_id | default: 'PadelxAbout'
+  assign in_right_stack = false
+-%}
+
+{%- style -%}
+  .vibe-landing--{{ section.id }} {
+    --vl-bg: {{ section.settings.bg_color | default: settings.color_background }};
+    --vl-ink: {{ section.settings.ink_color | default: settings.color_ink }};
+    --vl-surface: {{ section.settings.surface_color | default: settings.color_surface }};
+    --vl-lime: {{ section.settings.accent_color | default: settings.color_accent }};
+  }
+{%- endstyle -%}
+
+<div
+  id="{{ anchor_id | escape }}"
+  class="vibe-landing vibe-landing--{{ section.id }}"
+  data-vl-root
+  data-section-id="{{ section.id }}"
+>
+  <section class="vibe-landing__container vibe-landing__section-pad" aria-label="{{ section.settings.heading_start | escape }}">
+    <div class="vibe-landing__center-head vibe-landing__reveal">
+      <h2 class="vibe-landing__about-title">
+        {{ section.settings.heading_start | escape }}
+        {%- if section.settings.show_badges -%}
+          <span class="vibe-landing__badge-pulse vibe-landing__badge-pulse--sky" aria-hidden="true">
+            {% render 'vl-icon', name: 'dot', size: 15 %}
+          </span>
+        {%- endif -%}
+        {{ section.settings.heading_mid | escape }}
+        <span class="vibe-landing__about-muted">
+          {{ 'sections.vibe_landing.about.and_word' | t }}
+          {%- if section.settings.show_badges -%}
+            <span class="vibe-landing__badge-pulse vibe-landing__badge-pulse--lime" aria-hidden="true">
+              {% render 'vl-icon', name: 'layers', size: 15 %}
+            </span>
+          {%- endif -%}
+          {{ section.settings.heading_end | escape }}
+        </span>
+      </h2>
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="vibe-landing__about-grid">
+        {%- for block in section.blocks -%}
+          {%- assign next_index = forloop.index -%}
+          {%- assign next_block = section.blocks[next_index] -%}
+
+          {%- if block.type == 'photo_stat_card' -%}
+            {%- liquid
+              assign fallback_file = block.settings.fallback_asset | default: 'padelx-indoor.jpg'
+              assign img_alt = block.settings.image.alt | default: block.settings.chip
+            -%}
+            <div class="vibe-landing__col-4 vibe-landing__photo-card vibe-landing__reveal" {{ block.shopify_attributes }}>
+              {%- if block.settings.image != blank -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1000
+                  | image_tag:
+                    class: 'vibe-landing__photo-media',
+                    widths: '400, 650, 1000',
+                    sizes: '(max-width: 768px) 100vw, 33vw',
+                    loading: 'lazy',
+                    alt: img_alt
+                }}
+              {%- else -%}
+                <img
+                  src="{{ fallback_file | asset_url }}"
+                  alt="{{ block.settings.chip | escape }}"
+                  class="vibe-landing__photo-media"
+                  width="1000"
+                  height="750"
+                  loading="lazy"
+                >
+              {%- endif -%}
+              <div class="vibe-landing__photo-card-inner">
+                {%- if block.settings.chip != blank -%}
+                  <span class="vibe-landing__photo-chip">{{ block.settings.chip | escape }}</span>
+                {%- endif -%}
+                <div class="vibe-landing__photo-stat">
+                  <p class="vibe-landing__stat-num vibe-landing__tabular">
+                    <span data-vl-counter data-target="{{ block.settings.stat_number | escape }}" data-suffix="{{ block.settings.stat_suffix | escape }}">
+                      {{- block.settings.stat_number | escape -}}{{ block.settings.stat_suffix | escape }}
+                    </span>
+                  </p>
+                  <p class="vibe-landing__stat-note">{{ block.settings.description | escape }}</p>
+                </div>
+              </div>
+            </div>
+
+          {%- elsif block.type == 'review_card' -%}
+            {%- assign has_img = false -%}
+            {%- if block.settings.image != blank -%}
+              {%- assign has_img = true -%}
+              {%- assign rev_alt = block.settings.image.alt | default: block.settings.label -%}
+            {%- endif -%}
+            <div class="vibe-landing__col-4 vibe-landing__review-card vibe-landing__reveal vibe-landing__reveal--delay-1{% if has_img %} vibe-landing__card-cover-wrap{% endif %}" {{ block.shopify_attributes }}>
+              {%- if has_img -%}
+                {{ block.settings.image | image_url: width: 900 | image_tag: class: 'vibe-landing__card-cover-img', loading: 'lazy', alt: rev_alt }}
+                <div class="vibe-landing__card-cover-scrim" aria-hidden="true"></div>
+              {%- endif -%}
+              <div class="vibe-landing__card-foreground">
+                <p class="vibe-landing__stat-label{% if has_img %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.label | escape }}</p>
+                <p class="vibe-landing__stat-num vibe-landing__stat-num--spaced vibe-landing__tabular{% if has_img %} vibe-landing__text-on-photo{% endif %}">
+                  {{- block.settings.rating | escape -}}<span class="vibe-landing__stat-denom">{{ block.settings.rating_denom | escape }}</span>
+                </p>
+                <p class="vibe-landing__stat-note vibe-landing__tabular{% if has_img %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.review_meta | escape }}</p>
+              </div>
+              <div class="vibe-landing__review-body vibe-landing__card-foreground">
+                <div class="vibe-landing__stars vibe-landing__stars--md" aria-hidden="true">
+                  {%- assign star_count = block.settings.stars | default: 5 -%}
+                  {%- for i in (1..star_count) -%}★{%- endfor -%}
+                </div>
+                <p class="vibe-landing__review-quote{% if has_img %} vibe-landing__text-on-photo{% endif %}">&ldquo;{{ block.settings.quote | escape }}&rdquo;</p>
+                <p class="vibe-landing__review-author{% if has_img %} vibe-landing__text-on-photo{% endif %}">— {{ block.settings.author | escape }}</p>
+              </div>
+            </div>
+
+          {%- elsif block.type == 'highlight_card' or block.type == 'contact_card' -%}
+            {%- unless in_right_stack -%}
+              {%- assign in_right_stack = true -%}
+              <div class="vibe-landing__col-4 vibe-landing__stack vibe-landing__reveal vibe-landing__reveal--delay-2">
+            {%- endunless -%}
+
+            {%- if block.type == 'highlight_card' -%}
+              {%- liquid
+                assign theme_mod = ''
+                if block.settings.theme == 'dark'
+                  assign theme_mod = ' vibe-landing__lime-card--dark'
+                elsif block.settings.theme == 'surface'
+                  assign theme_mod = ' vibe-landing__lime-card--surface'
+                endif
+                assign hl_img = false
+                if block.settings.image != blank
+                  assign hl_img = true
+                  assign hl_alt = block.settings.image.alt | default: block.settings.label
+                endif
+              -%}
+              <div class="vibe-landing__lime-card{{ theme_mod }}{% if hl_img %} vibe-landing__card-cover-wrap{% endif %}" {{ block.shopify_attributes }}>
+                {%- if hl_img -%}
+                  {{ block.settings.image | image_url: width: 900 | image_tag: class: 'vibe-landing__card-cover-img', loading: 'lazy', alt: hl_alt }}
+                  <div class="vibe-landing__card-cover-scrim" aria-hidden="true"></div>
+                {%- endif -%}
+                <div class="vibe-landing__card-foreground">
+                  <p class="vibe-landing__stat-label{% if block.settings.theme == 'lime' %} vibe-landing__stat-label--dark{% endif %}{% if hl_img or block.settings.theme == 'dark' %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.label | escape }}</p>
+                  <p class="vibe-landing__stat-num vibe-landing__stat-num--spaced vibe-landing__tabular{% if hl_img or block.settings.theme == 'dark' %} vibe-landing__text-on-photo{% endif %}">
+                    <span data-vl-counter data-target="{{ block.settings.stat_number | escape }}" data-suffix="{{ block.settings.stat_suffix | escape }}">
+                      {{- block.settings.stat_number | escape -}}{{ block.settings.stat_suffix | escape }}
+                    </span>
+                  </p>
+                </div>
+                <p class="vibe-landing__stat-note vibe-landing__stat-note--lime vibe-landing__card-foreground{% if hl_img or block.settings.theme == 'dark' %} vibe-landing__text-on-photo{% endif %}">{{ block.settings.description | escape }}</p>
+              </div>
+            {%- else -%}
+              <div class="vibe-landing__call-card" {{ block.shopify_attributes }}>
+                <div>
+                  <p class="vibe-landing__call-kicker">{{ block.settings.kicker | escape }}</p>
+                  <a href="{{ block.settings.link | default: 'tel:+27721885925' }}" class="vibe-landing__call-link vibe-landing__tabular">{{ block.settings.value | escape }}</a>
+                </div>
+                {%- if block.settings.chip != blank -%}
+                  <span class="vibe-landing__call-chip">{{ block.settings.chip | escape }}</span>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+
+            {%- if next_block == nil or next_block.type != 'highlight_card' and next_block.type != 'contact_card' -%}
+              {%- assign in_right_stack = false -%}
+              </div>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.padelx_about.name",
+  "tag": "section",
+  "class": "padelx-about-section",
+  "settings": [
+    { "type": "header", "content": "t:sections.padelx_about.settings.header_content.content" },
+    { "type": "text", "id": "anchor_id", "label": "t:sections.padelx_about.settings.anchor_id.label", "default": "PadelxAbout" },
+    { "type": "text", "id": "heading_start", "label": "t:sections.padelx_about.settings.heading_start.label", "default": "South Africa's premier indoor padel club built for" },
+    { "type": "text", "id": "heading_mid", "label": "t:sections.padelx_about.settings.heading_mid.label", "default": "players" },
+    { "type": "text", "id": "heading_end", "label": "t:sections.padelx_about.settings.heading_end.label", "default": "community" },
+    { "type": "checkbox", "id": "show_badges", "label": "t:sections.padelx_about.settings.show_badges.label", "default": true },
+    { "type": "header", "content": "t:sections.padelx_about.settings.header_colors.content" },
+    { "type": "color", "id": "bg_color", "label": "t:sections.padelx_about.settings.bg_color.label" },
+    { "type": "color", "id": "ink_color", "label": "t:sections.padelx_about.settings.ink_color.label" },
+    { "type": "color", "id": "surface_color", "label": "t:sections.padelx_about.settings.surface_color.label" },
+    { "type": "color", "id": "accent_color", "label": "t:sections.padelx_about.settings.accent_color.label" }
+  ],
+  "blocks": [
+    {
+      "type": "photo_stat_card",
+      "name": "t:sections.padelx_about.blocks.photo_stat_card.name",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "t:sections.padelx_about.blocks.photo_stat_card.settings.image.label", "info": "t:sections.padelx_about.blocks.photo_stat_card.settings.image.info" },
+        { "type": "text", "id": "fallback_asset", "label": "t:sections.padelx_about.blocks.photo_stat_card.settings.fallback_asset.label", "default": "padelx-indoor.jpg" },
+        { "type": "text", "id": "chip", "label": "t:sections.padelx_about.blocks.photo_stat_card.settings.chip.label", "default": "Somerset Crossing" },
+        { "type": "text", "id": "stat_number", "label": "t:sections.padelx_about.blocks.photo_stat_card.settings.stat_number.label", "default": "16" },
+        { "type": "text", "id": "stat_suffix", "label": "t:sections.padelx_about.blocks.photo_stat_card.settings.stat_suffix.label", "default": " hrs" },
+        { "type": "textarea", "id": "description", "label": "t:sections.padelx_about.blocks.photo_stat_card.settings.description.label", "default": "Open daily from 06:00 to 22:00 at 12 Pacific Close, Somerset West." }
+      ]
+    },
+    {
+      "type": "review_card",
+      "name": "t:sections.padelx_about.blocks.review_card.name",
+      "settings": [
+        { "type": "text", "id": "label", "label": "t:sections.padelx_about.blocks.review_card.settings.label.label", "default": "Google Club Rating" },
+        { "type": "text", "id": "rating", "label": "t:sections.padelx_about.blocks.review_card.settings.rating.label", "default": "4.6" },
+        { "type": "text", "id": "rating_denom", "label": "t:sections.padelx_about.blocks.review_card.settings.rating_denom.label", "default": "/5" },
+        { "type": "text", "id": "review_meta", "label": "t:sections.padelx_about.blocks.review_card.settings.review_meta.label", "default": "Based on 81 reviews" },
+        { "type": "range", "id": "stars", "label": "t:sections.padelx_about.blocks.review_card.settings.stars.label", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "textarea", "id": "quote", "label": "t:sections.padelx_about.blocks.review_card.settings.quote.label", "default": "Best place to play padel in Somerset West. Indoors means weather isn't so much of a factor. Equipment to rent and buy, couches, kids play area, eatery and drinks." },
+        { "type": "text", "id": "author", "label": "t:sections.padelx_about.blocks.review_card.settings.author.label", "default": "Verified Google Reviewer" },
+        { "type": "image_picker", "id": "image", "label": "t:sections.padelx_about.blocks.review_card.settings.image.label" }
+      ]
+    },
+    {
+      "type": "highlight_card",
+      "name": "t:sections.padelx_about.blocks.highlight_card.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "theme",
+          "label": "t:sections.padelx_about.blocks.highlight_card.settings.theme.label",
+          "default": "lime",
+          "options": [
+            { "value": "lime", "label": "t:sections.padelx_about.blocks.highlight_card.settings.theme.options.lime" },
+            { "value": "dark", "label": "t:sections.padelx_about.blocks.highlight_card.settings.theme.options.dark" },
+            { "value": "surface", "label": "t:sections.padelx_about.blocks.highlight_card.settings.theme.options.surface" }
+          ]
+        },
+        { "type": "text", "id": "label", "label": "t:sections.padelx_about.blocks.highlight_card.settings.label.label", "default": "International Brands" },
+        { "type": "text", "id": "stat_number", "label": "t:sections.padelx_about.blocks.highlight_card.settings.stat_number.label", "default": "6" },
+        { "type": "text", "id": "stat_suffix", "label": "t:sections.padelx_about.blocks.highlight_card.settings.stat_suffix.label", "default": "+" },
+        { "type": "textarea", "id": "description", "label": "t:sections.padelx_about.blocks.highlight_card.settings.description.label", "default": "HEAD, Adidas, Bullpadel, Babolat, NOX, and Outer Armour stocked in-store & online." },
+        { "type": "image_picker", "id": "image", "label": "t:sections.padelx_about.blocks.highlight_card.settings.image.label" }
+      ]
+    },
+    {
+      "type": "contact_card",
+      "name": "t:sections.padelx_about.blocks.contact_card.name",
+      "settings": [
+        { "type": "text", "id": "kicker", "label": "t:sections.padelx_about.blocks.contact_card.settings.kicker.label", "default": "Call the Club" },
+        { "type": "text", "id": "value", "label": "t:sections.padelx_about.blocks.contact_card.settings.value.label", "default": "072 188 5925" },
+        { "type": "url", "id": "link", "label": "t:sections.padelx_about.blocks.contact_card.settings.link.label" },
+        { "type": "text", "id": "chip", "label": "t:sections.padelx_about.blocks.contact_card.settings.chip.label", "default": "Cape Town" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.padelx_about.presets.name",
+      "blocks": [
+        { "type": "photo_stat_card" },
+        { "type": "review_card" },
+        { "type": "highlight_card" },
+        { "type": "contact_card" }
+      ]
+    }
+  ]
+}
+{% endschema %}

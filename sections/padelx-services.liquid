@@ -1,0 +1,262 @@
+{%- comment -%}
+  PadelX South Africa — Standalone Services / Experience Section
+  Indoor Courts, Lounge & Eatery, and Pro Shop & Rentals are each editable
+  `service_card` blocks with their own icons, widths, links, and images.
+{%- endcomment -%}
+
+{{ 'vibe-landing.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'vibe-landing.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign anchor_id = section.settings.anchor_id | default: 'PadelxServices'
+-%}
+
+{%- style -%}
+  .vibe-landing--{{ section.id }} {
+    --vl-bg: {{ section.settings.bg_color | default: settings.color_background }};
+    --vl-ink: {{ section.settings.ink_color | default: settings.color_ink }};
+    --vl-surface: {{ section.settings.surface_color | default: settings.color_surface }};
+    --vl-lime: {{ section.settings.accent_color | default: settings.color_accent }};
+    --vl-blue: {{ section.settings.blue_color | default: settings.color_link }};
+  }
+{%- endstyle -%}
+
+<div
+  id="{{ anchor_id | escape }}"
+  class="vibe-landing vibe-landing--{{ section.id }}"
+  data-vl-root
+  data-section-id="{{ section.id }}"
+>
+  <section class="vibe-landing__container vibe-landing__section-pad" aria-label="{{ section.settings.heading | escape }}">
+    <div class="vibe-landing__center-head vibe-landing__reveal">
+      <h2 class="vibe-landing__services-title">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.subtext != blank -%}
+        <p class="vibe-landing__services-sub">{{ section.settings.subtext | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.cta_label != blank -%}
+        <div class="vibe-landing__services-cta">
+          {%- if section.settings.cta_url != blank -%}
+            <a href="{{ section.settings.cta_url }}" class="vibe-landing__cta-arrow vibe-landing__cta-ink">
+              <span>{{ section.settings.cta_label | escape }}</span>
+              <span class="vibe-landing__cta-badge vibe-landing__cta-badge--lime" aria-hidden="true">
+                {% render 'vl-icon', name: 'arrow_up_right', size: 14 %}
+              </span>
+            </a>
+          {%- else -%}
+            <button type="button" class="vibe-landing__cta-arrow vibe-landing__cta-ink" data-vl-open-modal>
+              <span>{{ section.settings.cta_label | escape }}</span>
+              <span class="vibe-landing__cta-badge vibe-landing__cta-badge--lime" aria-hidden="true">
+                {% render 'vl-icon', name: 'arrow_up_right', size: 14 %}
+              </span>
+            </button>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="vibe-landing__bento-shell vibe-landing__reveal">
+        <div class="vibe-landing__bento-grid">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'service_card' -%}
+              {%- liquid
+                assign col_span = block.settings.width | default: '3'
+                assign is_wide = false
+                if col_span == '6' or col_span == '12'
+                  assign is_wide = true
+                endif
+                assign has_image = false
+                if block.settings.image != blank or block.settings.fallback_asset != blank
+                  assign has_image = true
+                endif
+                assign card_alt = block.settings.image.alt | default: block.settings.title
+              -%}
+
+              {%- if is_wide and has_image -%}
+                <article class="vibe-landing__col-{{ col_span }} vibe-landing__service-card vibe-landing__service-card--wide" {{ block.shopify_attributes }}>
+                  <div class="vibe-landing__wide-copy">
+                    <div>
+                      <span class="vibe-landing__service-icon" aria-hidden="true">
+                        {% render 'vl-icon', name: block.settings.icon, size: 16 %}
+                      </span>
+                    </div>
+                    <div class="vibe-landing__service-copy--wide">
+                      <h3 class="vibe-landing__service-title">{{ block.settings.title | escape }}</h3>
+                      <p class="vibe-landing__service-text">{{ block.settings.description | escape }}</p>
+                      {%- if block.settings.link_label != blank -%}
+                        <a href="{{ block.settings.link | default: '#PadelxShop' }}" class="vibe-landing__service-link">{{ block.settings.link_label | escape }}</a>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                  <div class="vibe-landing__wide-media">
+                    {%- if block.settings.image != blank -%}
+                      {{
+                        block.settings.image
+                        | image_url: width: 1000
+                        | image_tag:
+                          class: 'vibe-landing__wide-img',
+                          widths: '400, 700, 1000',
+                          sizes: '(max-width: 768px) 100vw, 28vw',
+                          loading: 'lazy',
+                          alt: card_alt
+                      }}
+                    {%- else -%}
+                      <img
+                        src="{{ block.settings.fallback_asset | asset_url }}"
+                        alt="{{ block.settings.title | escape }}"
+                        class="vibe-landing__wide-img"
+                        width="900"
+                        height="675"
+                        loading="lazy"
+                      >
+                    {%- endif -%}
+                  </div>
+                </article>
+              {%- else -%}
+                <article class="vibe-landing__col-{{ col_span }} vibe-landing__service-card" {{ block.shopify_attributes }}>
+                  <div>
+                    <span class="vibe-landing__service-icon" aria-hidden="true">
+                      {% render 'vl-icon', name: block.settings.icon, size: 16 %}
+                    </span>
+                    {%- if has_image -%}
+                      <div class="vibe-landing__service-inline-media">
+                        {%- if block.settings.image != blank -%}
+                          {{
+                            block.settings.image
+                            | image_url: width: 800
+                            | image_tag:
+                              class: 'vibe-landing__service-inline-img',
+                              widths: '360, 600, 800',
+                              sizes: '(max-width: 768px) 100vw, 25vw',
+                              loading: 'lazy',
+                              alt: card_alt
+                          }}
+                        {%- else -%}
+                          <img
+                            src="{{ block.settings.fallback_asset | asset_url }}"
+                            alt="{{ block.settings.title | escape }}"
+                            class="vibe-landing__service-inline-img"
+                            width="640"
+                            height="400"
+                            loading="lazy"
+                          >
+                        {%- endif -%}
+                      </div>
+                    {%- endif -%}
+                  </div>
+                  <div class="vibe-landing__service-copy">
+                    <h3 class="vibe-landing__service-title">{{ block.settings.title | escape }}</h3>
+                    <p class="vibe-landing__service-text">{{ block.settings.description | escape }}</p>
+                    {%- if block.settings.link_label != blank -%}
+                      <a href="{{ block.settings.link | default: '#PadelxShop' }}" class="vibe-landing__service-link">{{ block.settings.link_label | escape }}</a>
+                    {%- endif -%}
+                  </div>
+                </article>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.padelx_services.name",
+  "tag": "section",
+  "class": "padelx-services-section",
+  "settings": [
+    { "type": "header", "content": "t:sections.padelx_services.settings.header_content.content" },
+    { "type": "text", "id": "anchor_id", "label": "t:sections.padelx_services.settings.anchor_id.label", "default": "PadelxServices" },
+    { "type": "text", "id": "heading", "label": "t:sections.padelx_services.settings.heading.label", "default": "Quality gear, great courts, and a welcoming lounge" },
+    { "type": "text", "id": "subtext", "label": "t:sections.padelx_services.settings.subtext.label", "default": "Play better. Gear up. Live padel — all under one roof in Somerset West." },
+    { "type": "text", "id": "cta_label", "label": "t:sections.padelx_services.settings.cta_label.label", "default": "Book a Court" },
+    { "type": "url", "id": "cta_url", "label": "t:sections.padelx_services.settings.cta_url.label", "info": "t:sections.padelx_services.settings.cta_url.info" },
+    { "type": "header", "content": "t:sections.padelx_services.settings.header_colors.content" },
+    { "type": "color", "id": "bg_color", "label": "t:sections.padelx_services.settings.bg_color.label" },
+    { "type": "color", "id": "ink_color", "label": "t:sections.padelx_services.settings.ink_color.label" },
+    { "type": "color", "id": "surface_color", "label": "t:sections.padelx_services.settings.surface_color.label" },
+    { "type": "color", "id": "accent_color", "label": "t:sections.padelx_services.settings.accent_color.label" },
+    { "type": "color", "id": "blue_color", "label": "t:sections.padelx_services.settings.blue_color.label" }
+  ],
+  "blocks": [
+    {
+      "type": "service_card",
+      "name": "t:sections.padelx_services.blocks.service_card.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "width",
+          "label": "t:sections.padelx_services.blocks.service_card.settings.width.label",
+          "default": "3",
+          "options": [
+            { "value": "3", "label": "t:sections.padelx_services.blocks.service_card.settings.width.options.3" },
+            { "value": "4", "label": "t:sections.padelx_services.blocks.service_card.settings.width.options.4" },
+            { "value": "6", "label": "t:sections.padelx_services.blocks.service_card.settings.width.options.6" },
+            { "value": "12", "label": "t:sections.padelx_services.blocks.service_card.settings.width.options.12" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.padelx_services.blocks.service_card.settings.icon.label",
+          "default": "court",
+          "options": [
+            { "value": "court", "label": "t:sections.padelx_services.blocks.service_card.settings.icon.options.court" },
+            { "value": "coffee", "label": "t:sections.padelx_services.blocks.service_card.settings.icon.options.coffee" },
+            { "value": "bag", "label": "t:sections.padelx_services.blocks.service_card.settings.icon.options.bag" },
+            { "value": "check", "label": "t:sections.padelx_services.blocks.service_card.settings.icon.options.check" },
+            { "value": "clock", "label": "t:sections.padelx_services.blocks.service_card.settings.icon.options.clock" },
+            { "value": "star", "label": "t:sections.padelx_services.blocks.service_card.settings.icon.options.star" },
+            { "value": "pin", "label": "t:sections.padelx_services.blocks.service_card.settings.icon.options.pin" },
+            { "value": "layers", "label": "t:sections.padelx_services.blocks.service_card.settings.icon.options.layers" }
+          ]
+        },
+        { "type": "text", "id": "title", "label": "t:sections.padelx_services.blocks.service_card.settings.title.label", "default": "Indoor Courts" },
+        { "type": "textarea", "id": "description", "label": "t:sections.padelx_services.blocks.service_card.settings.description.label", "default": "Weather-proof glass courts open 7 days a week so wind or rain never stops your match." },
+        { "type": "image_picker", "id": "image", "label": "t:sections.padelx_services.blocks.service_card.settings.image.label", "info": "t:sections.padelx_services.blocks.service_card.settings.image.info" },
+        { "type": "text", "id": "fallback_asset", "label": "t:sections.padelx_services.blocks.service_card.settings.fallback_asset.label", "info": "t:sections.padelx_services.blocks.service_card.settings.fallback_asset.info" },
+        { "type": "text", "id": "link_label", "label": "t:sections.padelx_services.blocks.service_card.settings.link_label.label" },
+        { "type": "url", "id": "link", "label": "t:sections.padelx_services.blocks.service_card.settings.link.label" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.padelx_services.presets.name",
+      "blocks": [
+        {
+          "type": "service_card",
+          "settings": {
+            "width": "3",
+            "icon": "court",
+            "title": "Indoor Courts",
+            "description": "Weather-proof glass courts open 7 days a week so wind or rain never stops your match."
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "width": "3",
+            "icon": "coffee",
+            "title": "Lounge & Eatery",
+            "description": "Relax on court-side couches with snacks, drinks (beer & gin), and a kids play area."
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "width": "6",
+            "icon": "bag",
+            "title": "Pro Shop & Rentals",
+            "description": "Rent gear for your session or upgrade to the latest rackets from HEAD, Adidas, Bullpadel, Babolat & NOX.",
+            "fallback_asset": "padelx-racket.jpg",
+            "link_label": "Visit online store →"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,95 @@
+{%- comment -%}
+  PadelX South Africa — Standalone Footer Section
+{%- endcomment -%}
+
+{{ 'vibe-landing.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign instagram_url = section.settings.instagram_url | default: 'https://www.instagram.com/padelx_southafrica?gwpx=cTIybG5xZW9lbjJj'
+  assign facebook_url = section.settings.facebook_url | default: 'https://www.facebook.com/share/1D6nJqsLYs/'
+  assign phone_clean = section.settings.phone_display | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+  assign phone_href = section.settings.phone_href | default: 'tel:+27721885925'
+  if phone_href == blank and phone_clean != blank
+    assign phone_href = 'tel:' | append: phone_clean
+  endif
+-%}
+
+{%- style -%}
+  .vibe-landing--{{ section.id }} {
+    --vl-bg: {{ section.settings.bg_color | default: settings.color_background }};
+    --vl-ink: {{ section.settings.ink_color | default: settings.color_ink }};
+    --vl-lime: {{ section.settings.accent_color | default: settings.color_accent }};
+  }
+{%- endstyle -%}
+
+<div class="vibe-landing vibe-landing--{{ section.id }}">
+  <footer class="vibe-landing__footer">
+    <div class="vibe-landing__container">
+      <div class="vibe-landing__footer-top">
+        <div>
+          <div class="vibe-landing__footer-brand">
+            <span class="vibe-landing__footer-px">{{ section.settings.monogram | escape }}</span>
+            <span>{{ section.settings.brand_name | escape }}</span>
+          </div>
+          <p class="vibe-landing__footer-meta">
+            {{ section.settings.address | escape }}<br>
+            {{ section.settings.hours | escape }} •
+            <a href="mailto:{{ section.settings.email | escape }}" class="vibe-landing__footer-link">{{ section.settings.email | escape }}</a> •
+            <a href="{{ phone_href }}" class="vibe-landing__footer-phone vibe-landing__tabular">{{ section.settings.phone_display | escape }}</a>
+          </p>
+        </div>
+
+        <div class="vibe-landing__social-row">
+          {%- if instagram_url != blank -%}
+            <a href="{{ instagram_url }}" target="_blank" rel="noopener noreferrer" class="vibe-landing__social-pill">
+              {% render 'vl-icon', name: 'instagram', size: 15 %}
+              {{ 'general.social.instagram' | t }}
+            </a>
+          {%- endif -%}
+          {%- if facebook_url != blank -%}
+            <a href="{{ facebook_url }}" target="_blank" rel="noopener noreferrer" class="vibe-landing__social-pill">
+              {% render 'vl-icon', name: 'facebook', size: 15 %}
+              {{ 'general.social.facebook' | t }}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="vibe-landing__footer-bottom">
+        <p class="vibe-landing__footer-copy">{{ section.settings.copyright_text | escape }}</p>
+        <p class="vibe-landing__footer-copy">{{ section.settings.tagline | escape }}</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.padelx_footer.name",
+  "tag": "section",
+  "class": "padelx-footer-section",
+  "settings": [
+    { "type": "header", "content": "t:sections.padelx_footer.settings.header_content.content" },
+    { "type": "text", "id": "monogram", "label": "t:sections.padelx_footer.settings.monogram.label", "default": "PX" },
+    { "type": "text", "id": "brand_name", "label": "t:sections.padelx_footer.settings.brand_name.label", "default": "PadelX South Africa" },
+    { "type": "text", "id": "address", "label": "t:sections.padelx_footer.settings.address.label", "default": "12 Pacific Close, Somerset Crossing, Somerset West, Cape Town, 7130" },
+    { "type": "text", "id": "hours", "label": "t:sections.padelx_footer.settings.hours.label", "default": "Monday – Sunday: 06:00 – 22:00" },
+    { "type": "text", "id": "email", "label": "t:sections.padelx_footer.settings.email.label", "default": "info@padelx.co.za" },
+    { "type": "text", "id": "phone_display", "label": "t:sections.padelx_footer.settings.phone_display.label", "default": "072 188 5925" },
+    { "type": "text", "id": "phone_href", "label": "t:sections.padelx_footer.settings.phone_href.label", "default": "tel:+27721885925" },
+    { "type": "url", "id": "instagram_url", "label": "t:sections.padelx_footer.settings.instagram_url.label" },
+    { "type": "url", "id": "facebook_url", "label": "t:sections.padelx_footer.settings.facebook_url.label" },
+    { "type": "text", "id": "copyright_text", "label": "t:sections.padelx_footer.settings.copyright_text.label", "default": "© 2026 PadelX South Africa (padelx.co.za). All rights reserved." },
+    { "type": "text", "id": "tagline", "label": "t:sections.padelx_footer.settings.tagline.label", "default": "Play better. Gear up. Live padel." },
+    { "type": "header", "content": "t:sections.padelx_footer.settings.header_colors.content" },
+    { "type": "color", "id": "bg_color", "label": "t:sections.padelx_footer.settings.bg_color.label" },
+    { "type": "color", "id": "ink_color", "label": "t:sections.padelx_footer.settings.ink_color.label" },
+    { "type": "color", "id": "accent_color", "label": "t:sections.padelx_footer.settings.accent_color.label" }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.padelx_footer.presets.name"
+    }
+  ]
+}
+{% endschema %}
