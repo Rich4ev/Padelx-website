@@ -1,0 +1,6 @@
+{
+  "name": "PadelX",
+  "description": "PadelX South Africa — Premier indoor padel club and pro shop in Somerset West, Cape Town.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

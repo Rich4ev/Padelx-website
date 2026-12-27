@@ -1,0 +1,347 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-limebrand: #d4fa53;
+  --color-limehover: #c3ec3d;
+  --color-ink: #111315;
+  --color-courtblue: #0a5fa8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #111315;
+    overflow-x: hidden;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle Ken Burns drift on the court/sky hero background photo */
+@keyframes skyDrift {
+  0% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-1%, -0.6%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+}
+.hero-bg-animate {
+  animation: skyDrift 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Staggered floating bob animations for landing cards above photo */
+@keyframes floatA {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes floatB {
+  0%,
+  100% {
+    transform: translateY(-3px);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+@keyframes floatC {
+  0%,
+  100% {
+    transform: translateY(2px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.float-a {
+  animation: floatA 5.1s ease-in-out infinite;
+}
+.float-b {
+  animation: floatB 6s ease-in-out infinite;
+}
+.float-c {
+  animation: floatC 5.5s ease-in-out infinite;
+}
+
+/* Hero entrance fade-up */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.hero-enter {
+  opacity: 0;
+  animation: heroFadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.hero-enter-1 {
+  animation-delay: 0.06s;
+}
+.hero-enter-2 {
+  animation-delay: 0.16s;
+}
+.hero-enter-3 {
+  animation-delay: 0.26s;
+}
+.hero-enter-4 {
+  animation-delay: 0.36s;
+}
+
+/* Liquid Arc Carousel edge-fade stage for hero cards */
+.fan-mask {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 10%,
+    #000 24%,
+    #000 76%,
+    rgba(0, 0, 0, 0.35) 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.35) 10%,
+    #000 24%,
+    #000 76%,
+    rgba(0, 0, 0, 0.35) 90%,
+    transparent 100%
+  );
+}
+.fan-mask.is-dragging {
+  cursor: grabbing;
+}
+.fan-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+.hero-arc-card {
+  position: absolute;
+  transform-origin: center 145%;
+  will-change: transform, opacity, filter;
+  cursor: pointer;
+}
+.hero-card-inner {
+  border-radius: 18px;
+  overflow: hidden;
+  transition: box-shadow 0.32s ease, border-color 0.32s ease;
+}
+.hero-arc-card:hover .hero-card-inner {
+  box-shadow: 0 24px 44px -10px rgba(4, 42, 82, 0.48);
+  border-color: rgba(212, 250, 83, 0.85);
+}
+
+/* Subtle sheen on featured hero glass card */
+@keyframes sheenMove {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  45%,
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+.glass-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-140%) skewX(-20deg);
+  animation: sheenMove 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Curved 3D Brand Slider */
+.curve-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(250px, 34vw, 390px);
+  overflow: hidden;
+  perspective: 1200px;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+}
+.curve-stage.is-dragging {
+  cursor: grabbing;
+}
+.curve-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.brand-curve-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(170px, 21vw, 270px);
+  aspect-ratio: 4 / 4.6;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #141414;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.12);
+  transform-origin: center center;
+  will-change: transform;
+  text-decoration: none;
+  color: #fff;
+}
+.brand-curve-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brand-curve-card:hover img {
+  transform: scale(1.06);
+}
+.brand-curve-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.12) 48%, transparent 72%);
+  pointer-events: none;
+}
+.brand-curve-label {
+  position: absolute;
+  left: 0.95rem;
+  right: 0.95rem;
+  bottom: 0.85rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  pointer-events: none;
+}
+
+/* Hide scrollbar when manually browsing */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Button arrow spin */
+.cta-arrow svg {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cta-arrow:hover svg {
+  transform: rotate(45deg);
+}
+
+/* Headline badge gentle pulse */
+@keyframes badgePulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+.badge-pulse {
+  animation: badgePulse 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg-animate,
+  .float-a,
+  .float-b,
+  .float-c,
+  .badge-pulse,
+  .glass-sheen::after {
+    animation: none !important;
+  }
+  .reveal,
+  .hero-enter {
+    opacity: 1;
+    transform: none;
+  }
+  .curve-stage {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .curve-track {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 1.5rem;
+    width: max-content;
+  }
+  .brand-curve-card {
+    position: relative;
+    top: auto;
+    left: auto;
+    flex-shrink: 0;
+    transform: none !important;
+  }
+}

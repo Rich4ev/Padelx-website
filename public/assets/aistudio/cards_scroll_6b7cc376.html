@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>oo — Liquid Arc Carousel</title>
+  <style>
+    :root {
+      --bg: #070709;
+      --ink: #f5f5f7;
+      --muted: rgba(245, 245, 247, 0.72);
+      --card-w: 176px;
+      --card-h: 234px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 65% 45% at 50% 48%, rgba(72, 24, 54, 0.36), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 72% 42%, rgba(16, 62, 92, 0.28), transparent 70%),
+        var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .hero {
+      position: relative;
+      width: min(980px, 95vw);
+      aspect-ratio: 16 / 9;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(110, 32, 74, 0.28), rgba(7, 7, 9, 0.96) 68%),
+        #08080a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .brand-mark {
+      position: absolute;
+      top: 28px;
+      font-size: 14px;
+      letter-spacing: 0.22em;
+      text-transform: lowercase;
+      color: var(--muted);
+      font-weight: 500;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Edge fade mask on the scrolling fan stage */
+    .fan-mask {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      -webkit-mask-image: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(0, 0, 0, 0.35) 10%,
+        #000 24%,
+        #000 76%,
+        rgba(0, 0, 0, 0.35) 90%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(0, 0, 0, 0.35) 10%,
+        #000 24%,
+        #000 76%,
+        rgba(0, 0, 0, 0.35) 90%,
+        transparent 100%
+      );
+    }
+
+    .fan-mask.is-dragging {
+      cursor: grabbing;
+    }
+
+    .fan {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+    }
+
+    .card {
+      position: absolute;
+      width: var(--card-w);
+      height: var(--card-h);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.6);
+      transform-origin: center 145%;
+      will-change: transform, opacity, filter;
+      cursor: pointer;
+    }
+
+    .card canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        165deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        transparent 44%,
+        rgba(0, 0, 0, 0.38) 100%
+      );
+      pointer-events: none;
+    }
+
+    @media (max-width: 720px) {
+      .hero {
+        aspect-ratio: auto;
+        min-height: 500px;
+      }
+      .card {
+        --card-w: 124px;
+        --card-h: 172px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="hero" aria-label="Card arc showcase">
+    <div class="brand-mark">oo</div>
+
+    <div class="fan-mask" id="fanMask">
+      <div class="fan" id="fan"></div>
+    </div>
+  </section>
+
+  <script>
+    const slides = [
+      { bgA: "#0c3547", bgB: "#18e0c8", accent: "#ff4fd8", tilt: -0.18, frame: "visor" },
+      { bgA: "#2a1245", bgB: "#ff3b7f", accent: "#6cf2ff", tilt: 0.12, frame: "round" },
+      { bgA: "#5a0f2e", bgB: "#e82c64", accent: "#ff9ab8", tilt: -0.06, frame: "cat" },
+      { bgA: "#162447", bgB: "#2979ff", accent: "#ff9100", tilt: 0.18, frame: "shield" },
+      { bgA: "#4a2308", bgB: "#ff8c1a", accent: "#ffe082", tilt: -0.12, frame: "aviator" },
+      { bgA: "#133b2e", bgB: "#2dd4bf", accent: "#f472b6", tilt: 0.14, frame: "visor" },
+      { bgA: "#3b0d3a", bgB: "#c026d3", accent: "#38bdf8", tilt: -0.15, frame: "round" }
+    ];
+
+    const fanMask = document.getElementById("fanMask");
+    const fan = document.getElementById("fan");
+    const count = slides.length;
+
+    function drawPortrait(canvas, slide, index) {
+      const w = (canvas.width = 352);
+      const h = (canvas.height = 468);
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, slide.bgA);
+      grad.addColorStop(0.55, slide.bgB);
+      grad.addColorStop(1, "#09090d");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = slide.accent;
+      ctx.beginPath();
+      ctx.ellipse(w * 0.72, h * 0.28, 124, 46, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(w * 0.5, h * 0.56);
+      ctx.rotate(slide.tilt);
+
+      ctx.fillStyle = "rgba(12, 12, 18, 0.74)";
+      ctx.beginPath();
+      ctx.ellipse(0, 136, 122, 82, 0, Math.PI, 0);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(18, 16, 24, 0.88)";
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 70, 96, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = slide.accent;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, -10, 70, -Math.PI * 0.85, Math.PI * 0.15);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 5;
+
+      if (slide.frame === "visor" || slide.frame === "shield") {
+        ctx.beginPath();
+        ctx.roundRect(-82, -38, 164, 46, 18);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.roundRect(-66, -36, 58, 40, 12);
+        ctx.roundRect(8, -36, 58, 40, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-8, -16);
+        ctx.lineTo(8, -16);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "rgba(255,255,255,0.75)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-46, -28);
+      ctx.lineTo(-22, -4);
+      ctx.moveTo(22, -28);
+      ctx.lineTo(46, -4);
+      ctx.stroke();
+
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(255,255,255,0.48)";
+      ctx.font = "600 18px sans-serif";
+      ctx.fillText(`0${index + 1}`, 18, h - 18);
+    }
+
+    const cards = slides.map((slide, i) => {
+      const el = document.createElement("div");
+      el.className = "card";
+      const canvas = document.createElement("canvas");
+      drawPortrait(canvas, slide, i);
+      el.appendChild(canvas);
+
+      el.addEventListener("click", () => {
+        if (Math.abs(dragDistance) > 6) return;
+        // Snap smoothly to the shortest circular target for this card
+        const currentMod = ((targetPos % count) + count) % count;
+        let delta = i - currentMod;
+        if (delta > count / 2) delta -= count;
+        if (delta < -count / 2) delta += count;
+        targetPos += delta;
+      });
+
+      fan.appendChild(el);
+      return el;
+    });
+
+    // Liquid spring state
+    let currentPos = 2;
+    let targetPos = 2;
+    let velocity = 0;
+
+    // Drag & wheel state
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartTarget = 0;
+    let dragDistance = 0;
+    let lastTime = performance.now();
+
+    function shortestWrappedDelta(index, center) {
+      let d = (index - center) % count;
+      if (d > count / 2) d -= count;
+      if (d < -count / 2) d += count;
+      return d;
+    }
+
+    function smoothstep(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function updateFrame(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Critically-damped-feeling liquid spring
+      const stiffness = isDragging ? 260 : 125;
+      const damping = isDragging ? 30 : 21;
+      const displacement = targetPos - currentPos;
+      const accel = displacement * stiffness - velocity * damping;
+      velocity += accel * dt;
+      currentPos += velocity * dt;
+
+      const isMobile = window.innerWidth <= 720;
+      const spacingX = isMobile ? 96 : 148;
+      const maxVisibleOffset = 3.2;
+
+      cards.forEach((el, i) => {
+        const offset = shortestWrappedDelta(i, currentPos);
+        const absOffset = Math.abs(offset);
+
+        // Smooth fade-in and fade-out at both ends of the arc
+        const edgeFade = 1 - smoothstep(1.85, maxVisibleOffset, absOffset);
+        const centerFocus = Math.exp(-absOffset * absOffset * 0.22);
+
+        // Fluid tilt influenced by both arc angle and scroll velocity
+        const velocityTilt = Math.max(-6, Math.min(6, velocity * 1.4));
+        const angle = offset * 8.2 + velocityTilt * (0.35 + 0.65 * edgeFade);
+
+        // Liquid parabolic arc + subtle float wave
+        const wave = Math.sin(now * 0.0016 + i * 0.85) * 3.5 * edgeFade;
+        const translateX = offset * spacingX;
+        const translateY = absOffset * absOffset * (isMobile ? 8 : 11) + wave;
+        const scale = 0.78 + 0.30 * centerFocus;
+
+        const zIndex = Math.round(100 - absOffset * 20);
+        const brightness = 0.68 + 0.38 * centerFocus;
+        const blur = Math.max(0, (absOffset - 1.7) * 1.2);
+
+        el.style.zIndex = String(zIndex);
+        el.style.opacity = String(edgeFade);
+        el.style.pointerEvents = edgeFade > 0.15 ? "auto" : "none";
+        el.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blur.toFixed(2)}px)`;
+        el.style.transform = `
+          translate3d(${translateX.toFixed(2)}px, ${translateY.toFixed(2)}px, 0)
+          rotate(${angle.toFixed(2)}deg)
+          scale(${scale.toFixed(3)})
+        `;
+      });
+
+      requestAnimationFrame(updateFrame);
+    }
+
+    // Pointer drag scrolling
+    fanMask.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartTarget = targetPos;
+      dragDistance = 0;
+      fanMask.classList.add("is-dragging");
+      fanMask.setPointerCapture(e.pointerId);
+    });
+
+    fanMask.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      dragDistance = Math.max(dragDistance, Math.abs(dx));
+      const sensitivity = window.innerWidth <= 720 ? 105 : 155;
+      targetPos = dragStartTarget - dx / sensitivity;
+    });
+
+    function endDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      fanMask.classList.remove("is-dragging");
+      // Liquid magnetic settle to nearest card
+      targetPos = Math.round(targetPos + velocity * 0.08);
+    }
+
+    fanMask.addEventListener("pointerup", endDrag);
+    fanMask.addEventListener("pointercancel", endDrag);
+
+    // Wheel scrolling
+    fanMask.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        targetPos += delta * 0.0045;
+      },
+      { passive: false }
+    );
+
+    // Keyboard navigation
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") targetPos = Math.round(targetPos) - 1;
+      if (e.key === "ArrowRight") targetPos = Math.round(targetPos) + 1;
+    });
+
+    requestAnimationFrame(updateFrame);
+  </script>
+</body>
+</html>

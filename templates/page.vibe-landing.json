@@ -1,0 +1,126 @@
+{
+  "sections": {
+    "main": {
+      "type": "vibe-landing",
+      "blocks": {
+        "brand_head": {
+          "type": "brand_card",
+          "settings": {
+            "title": "HEAD",
+            "subtitle": "R 5,699",
+            "link": "https://padelx.co.za/collections/head-rackets"
+          }
+        },
+        "brand_adidas": {
+          "type": "brand_card",
+          "settings": {
+            "title": "Adidas",
+            "subtitle": "R 8,495",
+            "link": "https://padelx.co.za/collections/adidas-rackets"
+          }
+        },
+        "brand_bullpadel": {
+          "type": "brand_card",
+          "settings": {
+            "title": "BULLPADEL",
+            "subtitle": "R 7,295",
+            "link": "https://padelx.co.za/collections/bullpadel-rackets"
+          }
+        },
+        "brand_babolat": {
+          "type": "brand_card",
+          "settings": {
+            "title": "BABOLAT",
+            "subtitle": "R 5,700",
+            "link": "https://padelx.co.za/collections/babolat-rackets"
+          }
+        },
+        "brand_nox": {
+          "type": "brand_card",
+          "settings": {
+            "title": "NOX",
+            "subtitle": "R 7,495",
+            "link": "https://padelx.co.za/collections/nox-rackets"
+          }
+        },
+        "brand_outer_armour": {
+          "type": "brand_card",
+          "settings": {
+            "title": "Outer Armour",
+            "subtitle": "Accessories & Gear",
+            "link": "https://padelx.co.za/collections"
+          }
+        }
+      },
+      "block_order": [
+        "brand_head",
+        "brand_adidas",
+        "brand_bullpadel",
+        "brand_babolat",
+        "brand_nox",
+        "brand_outer_armour"
+      ],
+      "settings": {
+        "load_google_font": true,
+        "brand_name": "PadelX South Africa",
+        "brand_prefix": "Padel",
+        "brand_highlight": "X",
+        "bg_color": "#ffffff",
+        "ink_color": "#111315",
+        "surface_color": "#f5f6f7",
+        "accent_color": "#d4fa53",
+        "accent_hover_color": "#c3ec3d",
+        "blue_color": "#0a5fa8",
+        "hero_heading_line1": "Where the game",
+        "hero_heading_line2": "comes alive",
+        "hero_subtext": "Premium indoor padel courts, top international racket brands, and a passionate community at PadelX South Africa.",
+        "hero_secondary_cta": "Shop Rackets",
+        "book_cta_label": "Book a Court",
+        "shop_heading": "Gear up with top padel brands",
+        "shop_all_label": "Shop All",
+        "shop_all_url": "https://padelx.co.za/collections/rackets",
+        "about_heading_start": "South Africa's premier indoor padel club built for",
+        "about_heading_mid": "players",
+        "about_heading_end": "community",
+        "about_chip": "Somerset Crossing",
+        "open_hours_count": "16",
+        "open_hours_note": "Open daily from 06:00 to 22:00 at 12 Pacific Close, Somerset West.",
+        "rating_value": "4.6",
+        "review_count": "81",
+        "review_quote": "Best place to play padel in Somerset West. Indoors means weather isn't so much of a factor. Equipment to rent and buy, couches, kids play area, eatery and drinks.",
+        "review_author": "Verified Google Reviewer",
+        "brands_stat_number": "6",
+        "brands_stat_note": "HEAD, Adidas, Bullpadel, Babolat, NOX, and Outer Armour stocked in-store & online.",
+        "services_heading": "Quality gear, great courts, and a welcoming lounge",
+        "services_subtext": "Play better. Gear up. Live padel — all under one roof in Somerset West.",
+        "service1_title": "Indoor Courts",
+        "service1_text": "Weather-proof glass courts open 7 days a week so wind or rain never stops your match.",
+        "service2_title": "Lounge & Eatery",
+        "service2_text": "Relax on court-side couches with snacks, drinks (beer & gin), and a kids play area.",
+        "service3_title": "Pro Shop & Rentals",
+        "service3_text": "Rent gear for your session or upgrade to the latest rackets from HEAD, Adidas, Bullpadel, Babolat & NOX.",
+        "show_footer": true,
+        "footer_monogram": "PX",
+        "venue_short": "Somerset West",
+        "city_label": "Cape Town",
+        "short_address": "12 Pacific Close, Somerset Crossing",
+        "address": "12 Pacific Close, Somerset Crossing, Somerset West, Cape Town, 7130",
+        "hours_short": "06:00–22:00",
+        "hours_full": "Monday – Sunday: 06:00 – 22:00",
+        "phone_display": "072 188 5925",
+        "phone_href": "tel:+27721885925",
+        "email": "info@padelx.co.za",
+        "booking_url": "https://padelx.co.za/",
+        "instagram_url": "https://www.instagram.com/padelx_southafrica?gwpx=cTIybG5xZW9lbjJj",
+        "facebook_url": "https://www.facebook.com/share/1D6nJqsLYs/",
+        "modal_title": "Book at PadelX",
+        "modal_primary_label": "Book Online on padelx.co.za",
+        "copyright_text": "© 2026 PadelX South Africa (padelx.co.za). All rights reserved.",
+        "footer_tagline": "Play better. Gear up. Live padel."
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
