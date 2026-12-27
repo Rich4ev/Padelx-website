@@ -1,0 +1,26 @@
+{
+  "current": {
+    "color_background": "#ffffff",
+    "color_ink": "#111315",
+    "color_surface": "#f5f6f7",
+    "color_muted": "#64748b",
+    "color_border": "#f1f5f9",
+    "color_accent": "#d4fa53",
+    "color_accent_hover": "#c3ec3d",
+    "color_link": "#0a5fa8",
+    "load_google_poppins": true
+  },
+  "presets": {
+    "Default": {
+      "color_background": "#ffffff",
+      "color_ink": "#111315",
+      "color_surface": "#f5f6f7",
+      "color_muted": "#64748b",
+      "color_border": "#f1f5f9",
+      "color_accent": "#d4fa53",
+      "color_accent_hover": "#c3ec3d",
+      "color_link": "#0a5fa8",
+      "load_google_poppins": true
+    }
+  }
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="canonical" href="{{ canonical_url }}">
+
+    <title>
+      {{- page_title -}}
+      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+      {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
+
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+
+    {%- if settings.load_google_poppins -%}
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    {%- endif -%}
+
+    {{ content_for_header }}
+
+    {%- style -%}
+      :root {
+        --theme-bg: {{ settings.color_background }};
+        --theme-ink: {{ settings.color_ink }};
+        --theme-surface: {{ settings.color_surface }};
+        --theme-muted: {{ settings.color_muted }};
+        --theme-border: {{ settings.color_border }};
+        --theme-accent: {{ settings.color_accent }};
+        --theme-accent-hover: {{ settings.color_accent_hover }};
+        --theme-link: {{ settings.color_link }};
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--theme-bg);
+        color: var(--theme-ink);
+      }
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 10000;
+        padding: 0.75rem 1.25rem;
+        background-color: var(--theme-ink);
+        color: var(--theme-accent);
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+      .skip-link:focus {
+        left: 0.5rem;
+        top: 0.5rem;
+      }
+    {%- endstyle -%}
+  </head>
+
+  <body>
+    <a class="skip-link" href="#MainContent">
+      {{ 'general.accessibility.skip_to_text' | t }}
+    </a>
+
+    <main id="MainContent" role="main">
+      {{ content_for_layout }}
+    </main>
+  </body>
+</html>

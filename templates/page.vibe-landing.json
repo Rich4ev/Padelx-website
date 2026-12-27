@@ -8,6 +8,7 @@
           "settings": {
             "title": "HEAD",
             "subtitle": "R 5,699",
+            "fallback_asset": "padelx-brand-head.jpg",
             "link": "https://padelx.co.za/collections/head-rackets"
           }
         },
@@ -16,6 +17,7 @@
           "settings": {
             "title": "Adidas",
             "subtitle": "R 8,495",
+            "fallback_asset": "padelx-brand-adidas.jpg",
             "link": "https://padelx.co.za/collections/adidas-rackets"
           }
         },
@@ -24,6 +26,7 @@
           "settings": {
             "title": "BULLPADEL",
             "subtitle": "R 7,295",
+            "fallback_asset": "padelx-brand-bullpadel.jpg",
             "link": "https://padelx.co.za/collections/bullpadel-rackets"
           }
         },
@@ -32,6 +35,7 @@
           "settings": {
             "title": "BABOLAT",
             "subtitle": "R 5,700",
+            "fallback_asset": "padelx-racket.jpg",
             "link": "https://padelx.co.za/collections/babolat-rackets"
           }
         },
@@ -40,6 +44,7 @@
           "settings": {
             "title": "NOX",
             "subtitle": "R 7,495",
+            "fallback_asset": "padelx-brand-nox.jpg",
             "link": "https://padelx.co.za/collections/nox-rackets"
           }
         },
@@ -48,6 +53,7 @@
           "settings": {
             "title": "Outer Armour",
             "subtitle": "Accessories & Gear",
+            "fallback_asset": "padelx-indoor.jpg",
             "link": "https://padelx.co.za/collections"
           }
         }
@@ -61,16 +67,9 @@
         "brand_outer_armour"
       ],
       "settings": {
-        "load_google_font": true,
         "brand_name": "PadelX South Africa",
         "brand_prefix": "Padel",
         "brand_highlight": "X",
-        "bg_color": "#ffffff",
-        "ink_color": "#111315",
-        "surface_color": "#f5f6f7",
-        "accent_color": "#d4fa53",
-        "accent_hover_color": "#c3ec3d",
-        "blue_color": "#0a5fa8",
         "hero_heading_line1": "Where the game",
         "hero_heading_line2": "comes alive",
         "hero_subtext": "Premium indoor padel courts, top international racket brands, and a passionate community at PadelX South Africa.",

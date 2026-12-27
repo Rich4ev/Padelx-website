@@ -1,36 +1,12 @@
 {%- comment -%}
   PadelX South Africa — Shopify Online Store 2.0 Custom Section
-  ------------------------------------------------------------------
-  Upload files into your Shopify theme:
-    - sections/vibe-landing.liquid
-    - assets/vibe-landing.css
-    - assets/vibe-landing.js
-    - templates/page.vibe-landing.json
-
-  Optional: If you prefer self-hosted Poppins WOFF2 files instead of Google
-  Fonts, uncheck "Load Poppins from Google Fonts" in the Theme Editor and
-  declare `@font-face` in your theme stylesheet.
+  - Follows shopify-theme-development-guidelines (BEM 0-1-0 CSS, ES6 # private JS,
+    `{% liquid %}` multiline tags, `{% render 'vl-icon' %}`, locale `t:` keys,
+    defensive fallbacks, and bundled asset_url defaults for immediate preview).
 {%- endcomment -%}
-
-{%- if section.settings.load_google_font -%}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-{%- endif -%}
 
 {{ 'vibe-landing.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'vibe-landing.js' | asset_url }}" defer></script>
-
-{%- style -%}
-  #shopify-section-{{ section.id }} .vibe-landing {
-    --vl-bg: {{ section.settings.bg_color }};
-    --vl-ink: {{ section.settings.ink_color }};
-    --vl-surface: {{ section.settings.surface_color }};
-    --vl-lime: {{ section.settings.accent_color }};
-    --vl-lime-hover: {{ section.settings.accent_hover_color }};
-    --vl-blue: {{ section.settings.blue_color }};
-  }
-{%- endstyle -%}
 
 {%- liquid
   assign shop_all_url = section.settings.shop_all_url | default: 'https://padelx.co.za/collections/rackets'
@@ -42,65 +18,90 @@
   if phone_href == blank and phone_clean != blank
     assign phone_href = 'tel:' | append: phone_clean
   endif
+  assign hours_suffix = 'sections.vibe_landing.about.hours_suffix' | t
+  assign hero_bg_fallback = 'padelx-hero.jpg' | asset_url
+  assign about_fallback = 'padelx-indoor.jpg' | asset_url
+  assign service3_fallback = 'padelx-racket.jpg' | asset_url
 -%}
 
+{%- style -%}
+  .vibe-landing--{{ section.id }} {
+    --vl-bg: {{ section.settings.bg_color | default: settings.color_background }};
+    --vl-ink: {{ section.settings.ink_color | default: settings.color_ink }};
+    --vl-surface: {{ section.settings.surface_color | default: settings.color_surface }};
+    --vl-lime: {{ section.settings.accent_color | default: settings.color_accent }};
+    --vl-lime-hover: {{ section.settings.accent_hover_color | default: settings.color_accent_hover }};
+    --vl-blue: {{ section.settings.blue_color | default: settings.color_link }};
+  }
+{%- endstyle -%}
+
 <div
-  class="vibe-landing"
+  class="vibe-landing vibe-landing--{{ section.id }}"
   data-vl-root
   data-section-id="{{ section.id }}"
+  data-text-adding="{{ 'sections.vibe_landing.shop.adding' | t | escape }}"
+  data-text-added="{{ 'sections.vibe_landing.shop.added' | t | escape }}"
+  data-text-added-msg="{{ 'sections.vibe_landing.shop.added_message' | t | escape }}"
+  data-text-missing-variant="{{ 'sections.vibe_landing.shop.missing_variant' | t | escape }}"
+  data-text-add-error="{{ 'sections.vibe_landing.shop.add_error' | t | escape }}"
 >
-  {%- comment -%} HERO SECTION — Full-bleed Court Background + Liquid Arc 7-Card Strip {%- endcomment -%}
-  <div id="vl-home-{{ section.id }}" class="vl-hero-wrap">
-    <section class="vl-hero" aria-label="{{ section.settings.brand_name | escape }} Hero">
-      <div class="vl-hero-bg" aria-hidden="true">
+  {%- comment -%} HERO SECTION — Full-bleed Court Photo + Liquid Arc 7-Card Strip {%- endcomment -%}
+  <div id="VibeHome-{{ section.id }}" class="vibe-landing__hero-wrap">
+    <section class="vibe-landing__hero" aria-label="{{ section.settings.brand_name | escape }}">
+      <div class="vibe-landing__hero-bg" aria-hidden="true">
         {%- if section.settings.hero_bg_image != blank -%}
-          {%- assign hero_alt = section.settings.hero_bg_image.alt | default: 'Blue padel court under clear sky' -%}
+          {%- assign hero_alt = section.settings.hero_bg_image.alt | default: section.settings.brand_name -%}
           {{
             section.settings.hero_bg_image
             | image_url: width: 2000
             | image_tag:
-              class: 'vl-hero-bg-img',
+              class: 'vibe-landing__hero-bg-img',
               widths: '750, 1100, 1500, 2000',
               sizes: '100vw',
               loading: 'eager',
               fetchpriority: 'high',
               alt: hero_alt
           }}
+        {%- else -%}
+          <img
+            src="{{ hero_bg_fallback }}"
+            alt=""
+            class="vibe-landing__hero-bg-img"
+            width="1600"
+            height="1067"
+            loading="eager"
+            fetchpriority="high"
+          >
         {%- endif -%}
-        <div class="vl-hero-tint"></div>
-        <div class="vl-hero-fade"></div>
+        <div class="vibe-landing__hero-tint"></div>
+        <div class="vibe-landing__hero-fade"></div>
       </div>
 
-      {%- comment -%} Navigation Bar {%- endcomment -%}
-      <header class="vl-header">
-        <a href="#vl-home-{{ section.id }}" class="vl-brand-link">
+      <header class="vibe-landing__header">
+        <a href="#VibeHome-{{ section.id }}" class="vibe-landing__brand-link">
           <span>
             {{- section.settings.brand_prefix | escape -}}
-            <span class="vl-brand-accent">{{ section.settings.brand_highlight | escape }}</span>
+            <span class="vibe-landing__brand-accent">{{ section.settings.brand_highlight | escape }}</span>
           </span>
         </a>
 
-        <nav class="vl-nav" aria-label="Section navigation">
-          <a href="#vl-home-{{ section.id }}">Home</a>
-          <a href="#vl-shop-{{ section.id }}">Shop Brands</a>
-          <a href="#vl-about-{{ section.id }}">About Club</a>
-          <a href="#vl-services-{{ section.id }}">Experience</a>
+        <nav class="vibe-landing__nav" aria-label="{{ 'general.accessibility.primary_nav' | t }}">
+          <a href="#VibeHome-{{ section.id }}" class="vibe-landing__nav-link">{{ 'sections.vibe_landing.nav.home' | t }}</a>
+          <a href="#VibeShop-{{ section.id }}" class="vibe-landing__nav-link">{{ 'sections.vibe_landing.nav.shop' | t }}</a>
+          <a href="#VibeAbout-{{ section.id }}" class="vibe-landing__nav-link">{{ 'sections.vibe_landing.nav.about' | t }}</a>
+          <a href="#VibeServices-{{ section.id }}" class="vibe-landing__nav-link">{{ 'sections.vibe_landing.nav.services' | t }}</a>
         </nav>
 
-        <div class="vl-header-actions">
+        <div class="vibe-landing__header-actions">
           {%- if instagram_url != blank -%}
             <a
               href="{{ instagram_url }}"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Follow on Instagram"
-              class="vl-icon-pill"
+              aria-label="{{ 'general.accessibility.instagram_label' | t }}"
+              class="vibe-landing__icon-pill"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-              </svg>
+              {% render 'vl-icon', name: 'instagram', size: 16 %}
             </a>
           {%- endif -%}
 
@@ -109,222 +110,192 @@
               href="{{ facebook_url }}"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Follow on Facebook"
-              class="vl-icon-pill"
+              aria-label="{{ 'general.accessibility.facebook_label' | t }}"
+              class="vibe-landing__icon-pill"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
-              </svg>
+              {% render 'vl-icon', name: 'facebook', size: 16 %}
             </a>
           {%- endif -%}
 
-          <button type="button" class="vl-btn-lime-sm" data-vl-open-modal>
+          <button type="button" class="vibe-landing__btn-lime-sm" data-vl-open-modal>
             {{ section.settings.book_cta_label | escape }}
           </button>
 
           <button
             type="button"
-            class="vl-menu-toggle"
-            aria-label="Toggle navigation menu"
+            class="vibe-landing__menu-toggle"
+            aria-label="{{ 'general.accessibility.toggle_menu' | t }}"
             aria-expanded="false"
             data-vl-menu-toggle
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <line x1="4" y1="7" x2="20" y2="7" />
-              <line x1="4" y1="12" x2="20" y2="12" />
-              <line x1="4" y1="17" x2="20" y2="17" />
-            </svg>
+            {% render 'vl-icon', name: 'menu', size: 20 %}
           </button>
         </div>
       </header>
 
-      {%- comment -%} Mobile Menu Drawer {%- endcomment -%}
-      <div class="vl-mobile-menu" data-vl-mobile-menu hidden>
-        <div class="vl-mobile-menu-inner">
-          <a href="#vl-home-{{ section.id }}">Home</a>
-          <a href="#vl-shop-{{ section.id }}">Shop Brands</a>
-          <a href="#vl-about-{{ section.id }}">About Club</a>
-          <a href="#vl-services-{{ section.id }}">Experience</a>
-          <div class="vl-mobile-socials">
+      <div class="vibe-landing__mobile-menu" data-vl-mobile-menu hidden>
+        <div class="vibe-landing__mobile-menu-inner">
+          <a href="#VibeHome-{{ section.id }}" class="vibe-landing__mobile-link">{{ 'sections.vibe_landing.nav.home' | t }}</a>
+          <a href="#VibeShop-{{ section.id }}" class="vibe-landing__mobile-link">{{ 'sections.vibe_landing.nav.shop' | t }}</a>
+          <a href="#VibeAbout-{{ section.id }}" class="vibe-landing__mobile-link">{{ 'sections.vibe_landing.nav.about' | t }}</a>
+          <a href="#VibeServices-{{ section.id }}" class="vibe-landing__mobile-link">{{ 'sections.vibe_landing.nav.services' | t }}</a>
+          <div class="vibe-landing__mobile-socials">
             {%- if instagram_url != blank -%}
-              <a href="{{ instagram_url }}" target="_blank" rel="noopener noreferrer">Instagram</a>
+              <a href="{{ instagram_url }}" target="_blank" rel="noopener noreferrer" class="vibe-landing__mobile-social-link">{{ 'general.social.instagram' | t }}</a>
             {%- endif -%}
             {%- if facebook_url != blank -%}
-              <a href="{{ facebook_url }}" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a href="{{ facebook_url }}" target="_blank" rel="noopener noreferrer" class="vibe-landing__mobile-social-link">{{ 'general.social.facebook' | t }}</a>
             {%- endif -%}
           </div>
-          <button type="button" class="vl-mobile-cta" data-vl-open-modal>
+          <button type="button" class="vibe-landing__mobile-cta" data-vl-open-modal>
             {{ section.settings.book_cta_label | escape }}
           </button>
         </div>
       </div>
 
-      {%- comment -%} Center Hero Headline & CTAs {%- endcomment -%}
-      <div class="vl-hero-copy">
-        <h1 class="vl-hero-title vl-hero-enter vl-hero-enter-1">
+      <div class="vibe-landing__hero-copy">
+        <h1 class="vibe-landing__hero-title vibe-landing__hero-enter vibe-landing__hero-enter--1">
           {{ section.settings.hero_heading_line1 | escape }}
-          <span class="vl-hero-title-sub">{{ section.settings.hero_heading_line2 | escape }}</span>
+          <span class="vibe-landing__hero-title-sub">{{ section.settings.hero_heading_line2 | escape }}</span>
         </h1>
-        <p class="vl-hero-desc vl-hero-enter vl-hero-enter-2">
+        <p class="vibe-landing__hero-desc vibe-landing__hero-enter vibe-landing__hero-enter--2">
           {{ section.settings.hero_subtext | escape }}
         </p>
 
-        <div class="vl-hero-ctas vl-hero-enter vl-hero-enter-3">
-          <a href="#vl-shop-{{ section.id }}" class="vl-btn-glass">
+        <div class="vibe-landing__hero-ctas vibe-landing__hero-enter vibe-landing__hero-enter--3">
+          <a href="#VibeShop-{{ section.id }}" class="vibe-landing__btn-glass">
             {{ section.settings.hero_secondary_cta | escape }}
           </a>
-          <button type="button" class="vl-cta-arrow vl-cta-lime" data-vl-open-modal>
+          <button type="button" class="vibe-landing__cta-arrow vibe-landing__cta-lime" data-vl-open-modal>
             <span>{{ section.settings.book_cta_label | escape }}</span>
-            <span class="vl-cta-badge vl-cta-badge--ink" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="7" y1="17" x2="17" y2="7" />
-                <polyline points="7 7 17 7 17 17" />
-              </svg>
+            <span class="vibe-landing__cta-badge vibe-landing__cta-badge--ink" aria-hidden="true">
+              {% render 'vl-icon', name: 'arrow_up_right', size: 14 %}
             </span>
           </button>
         </div>
       </div>
 
-      {%- comment -%} Liquid Arc 7-Card Interactive Carousel {%- endcomment -%}
-      <div class="vl-arc-section vl-hero-enter vl-hero-enter-4">
+      <div class="vibe-landing__arc-section vibe-landing__hero-enter vibe-landing__hero-enter--4">
         <div
-          class="vl-fan-mask"
+          class="vibe-landing__fan-mask"
           data-vl-fan-mask
           tabindex="0"
-          aria-label="Club highlights — drag, scroll, or use arrow keys to browse"
+          aria-label="{{ 'general.accessibility.arc_carousel_label' | t }}"
         >
-          <div class="vl-fan-stage">
-            {%- comment -%} Card 1: Indoor Courts {%- endcomment -%}
-            <div class="vl-arc-card" data-vl-arc-card>
-              <div class="vl-arc-size-sm">
-                <div class="vl-arc-inner vl-arc-card--emerald">
-                  <div class="vl-arc-row">
-                    <span style="width:28px;height:28px;border-radius:9999px;background:rgba(5,150,105,0.15);color:#047857;display:inline-flex;align-items:center;justify-content:center;">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-                    </span>
-                    <span style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:rgba(6,78,59,0.8);">Indoor</span>
+          <div class="vibe-landing__fan-stage">
+            <div class="vibe-landing__arc-card" data-vl-arc-card>
+              <div class="vibe-landing__arc-size--sm">
+                <div class="vibe-landing__arc-inner vibe-landing__arc-card--emerald">
+                  <div class="vibe-landing__arc-row">
+                    <span class="vibe-landing__arc-icon-round">{% render 'vl-icon', name: 'check', size: 14 %}</span>
+                    <span class="vibe-landing__arc-kicker vibe-landing__arc-kicker--emerald">{{ 'sections.vibe_landing.arc.indoor_badge' | t }}</span>
                   </div>
                   <div>
-                    <p style="font-size:10px;font-weight:500;color:rgba(2,44,34,0.7);">Weather-Proof</p>
-                    <p style="font-size:19px;font-weight:600;color:#022c22;letter-spacing:-0.02em;line-height:1.15;">Play Daily</p>
-                    <p style="font-size:9.5px;color:rgba(6,78,59,0.65);margin-top:2px;">Glass courts</p>
+                    <p class="vibe-landing__arc-label vibe-landing__arc-label--emerald">{{ 'sections.vibe_landing.arc.indoor_eyebrow' | t }}</p>
+                    <p class="vibe-landing__arc-value vibe-landing__arc-value--emerald">{{ 'sections.vibe_landing.arc.indoor_title' | t }}</p>
+                    <p class="vibe-landing__arc-note vibe-landing__arc-note--emerald">{{ 'sections.vibe_landing.arc.indoor_sub' | t }}</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            {%- comment -%} Card 2: HEAD Rackets {%- endcomment -%}
-            <div class="vl-arc-card" data-vl-arc-card>
-              <div class="vl-arc-size-sm">
-                <div class="vl-arc-inner vl-arc-card--light">
-                  <div class="vl-arc-head-bar">
-                    <span>HEAD</span>
-                    <span class="vl-arc-dot" aria-hidden="true"></span>
+            <div class="vibe-landing__arc-card" data-vl-arc-card>
+              <div class="vibe-landing__arc-size--sm">
+                <div class="vibe-landing__arc-inner vibe-landing__arc-card--light">
+                  <div class="vibe-landing__arc-head-bar">
+                    <span>{{ 'sections.vibe_landing.arc.head_label' | t }}</span>
+                    <span class="vibe-landing__arc-dot" aria-hidden="true"></span>
                   </div>
-                  <div style="padding:0.875rem;flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+                  <div class="vibe-landing__arc-body">
                     <div>
-                      <p style="font-size:10px;color:#94a3b8;">From</p>
-                      <p class="vl-tabular" style="font-size:20px;font-weight:600;color:var(--vl-ink);letter-spacing:-0.02em;line-height:1;margin-top:2px;">R 5,299</p>
+                      <p class="vibe-landing__arc-label">{{ 'sections.vibe_landing.arc.from_label' | t }}</p>
+                      <p class="vibe-landing__arc-value vibe-landing__arc-value--price vibe-landing__tabular">{{ 'sections.vibe_landing.arc.head_price' | t }}</p>
                     </div>
-                    <div class="vl-arc-tags">
-                      <span class="vl-arc-tag">Gravity</span>
-                      <span class="vl-arc-tag">Speed</span>
-                      <span class="vl-arc-tag vl-arc-tag--lime">Coello</span>
+                    <div class="vibe-landing__arc-tags">
+                      <span class="vibe-landing__arc-tag">Gravity</span>
+                      <span class="vibe-landing__arc-tag">Speed</span>
+                      <span class="vibe-landing__arc-tag vibe-landing__arc-tag--lime">Coello</span>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {%- comment -%} Card 3: 6+ Top Brands {%- endcomment -%}
-            <div class="vl-arc-card" data-vl-arc-card>
-              <div class="vl-arc-size-md">
-                <div class="vl-arc-inner vl-arc-card--light" style="padding:0.875rem;">
-                  <div class="vl-arc-tags">
-                    <span class="vl-arc-tag vl-arc-tag--sky">Adidas</span>
-                    <span class="vl-arc-tag vl-arc-tag--outline">NOX</span>
-                    <span class="vl-arc-tag vl-arc-tag--lime">Bullpadel</span>
+            <div class="vibe-landing__arc-card" data-vl-arc-card>
+              <div class="vibe-landing__arc-size--md">
+                <div class="vibe-landing__arc-inner vibe-landing__arc-card--light vibe-landing__arc-card--padded">
+                  <div class="vibe-landing__arc-tags">
+                    <span class="vibe-landing__arc-tag vibe-landing__arc-tag--sky">Adidas</span>
+                    <span class="vibe-landing__arc-tag vibe-landing__arc-tag--outline">NOX</span>
+                    <span class="vibe-landing__arc-tag vibe-landing__arc-tag--lime">Bullpadel</span>
                   </div>
                   <div>
-                    <p style="font-size:9.5px;font-weight:500;color:#94a3b8;">Pro Shop</p>
-                    <p class="vl-tabular" style="font-size:26px;font-weight:600;color:var(--vl-ink);letter-spacing:-0.02em;line-height:1;margin-top:2px;">{{ section.settings.brands_stat_number | escape }}+</p>
-                    <p style="font-size:9.5px;color:#64748b;margin-top:4px;">Global padel brands</p>
+                    <p class="vibe-landing__arc-label">{{ 'sections.vibe_landing.arc.pro_shop_label' | t }}</p>
+                    <p class="vibe-landing__arc-value vibe-landing__arc-value--lg vibe-landing__tabular">{{ section.settings.brands_stat_number | escape }}+</p>
+                    <p class="vibe-landing__arc-note">{{ 'sections.vibe_landing.arc.global_brands' | t }}</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            {%- comment -%} Card 4: Center Featured Glass Card (Open Daily) {%- endcomment -%}
-            <div class="vl-arc-card" data-vl-arc-card>
-              <div class="vl-arc-size-lg">
-                <div class="vl-arc-inner vl-arc-card--glass-blue vl-glass-sheen">
-                  <div style="width:36px;height:36px;border-radius:9999px;background:#fff;color:#0369a1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,0.15);margin-bottom:10px;">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9" />
-                      <polyline points="12 7 12 12 15 14" />
-                    </svg>
-                  </div>
-                  <p style="font-size:15px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;">Open Daily</p>
-                  <p class="vl-tabular" style="font-size:11px;font-weight:500;color:var(--vl-lime);margin-top:4px;">{{ section.settings.hours_short | escape }}</p>
-                  <p style="font-size:9px;color:rgba(255,255,255,0.82);margin-top:2px;">Mon – Sun</p>
+            <div class="vibe-landing__arc-card" data-vl-arc-card>
+              <div class="vibe-landing__arc-size--lg">
+                <div class="vibe-landing__arc-inner vibe-landing__arc-card--glass-blue vibe-landing__glass-sheen">
+                  <div class="vibe-landing__arc-icon-clock">{% render 'vl-icon', name: 'clock', size: 17 %}</div>
+                  <p class="vibe-landing__arc-value vibe-landing__arc-value--white">{{ 'sections.vibe_landing.arc.open_daily' | t }}</p>
+                  <p class="vibe-landing__arc-note vibe-landing__arc-note--lime vibe-landing__tabular">{{ section.settings.hours_short | escape }}</p>
+                  <p class="vibe-landing__arc-note vibe-landing__arc-note--light">{{ 'sections.vibe_landing.arc.days_label' | t }}</p>
                 </div>
               </div>
             </div>
 
-            {%- comment -%} Card 5: Dark Babolat Sale Card {%- endcomment -%}
-            <div class="vl-arc-card" data-vl-arc-card>
-              <div class="vl-arc-size-md">
-                <div class="vl-arc-inner vl-arc-card--dark">
-                  <div class="vl-arc-row">
-                    <span style="font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--vl-lime);">On Sale</span>
-                    <span class="vl-arc-dot vl-arc-dot--pulse" aria-hidden="true"></span>
+            <div class="vibe-landing__arc-card" data-vl-arc-card>
+              <div class="vibe-landing__arc-size--md">
+                <div class="vibe-landing__arc-inner vibe-landing__arc-card--dark">
+                  <div class="vibe-landing__arc-row">
+                    <span class="vibe-landing__arc-kicker vibe-landing__arc-kicker--lime">{{ 'sections.vibe_landing.arc.on_sale' | t }}</span>
+                    <span class="vibe-landing__arc-dot vibe-landing__arc-dot--pulse" aria-hidden="true"></span>
                   </div>
                   <div>
-                    <p style="font-size:13px;font-weight:500;line-height:1.3;">Babolat Viper &amp; Veron</p>
-                    <p style="font-size:9.5px;color:rgba(255,255,255,0.65);margin-top:4px;">
-                      From <span class="vl-tabular" style="color:var(--vl-lime);font-weight:600;">R 3,400</span>
+                    <p class="vibe-landing__arc-deal-title">{{ 'sections.vibe_landing.arc.babolat_title' | t }}</p>
+                    <p class="vibe-landing__arc-note vibe-landing__arc-note--light">
+                      {{ 'sections.vibe_landing.arc.from_label' | t }}
+                      <span class="vibe-landing__arc-deal-price vibe-landing__tabular">{{ 'sections.vibe_landing.arc.babolat_price' | t }}</span>
                     </p>
                   </div>
-                  <a href="#vl-shop-{{ section.id }}" style="font-size:9.5px;font-weight:500;color:rgba(255,255,255,0.82);">Shop deals →</a>
+                  <a href="#VibeShop-{{ section.id }}" class="vibe-landing__arc-deal-link">{{ 'sections.vibe_landing.arc.shop_deals' | t }}</a>
                 </div>
               </div>
             </div>
 
-            {%- comment -%} Card 6: Google Rating Card {%- endcomment -%}
-            <div class="vl-arc-card" data-vl-arc-card>
-              <div class="vl-arc-size-sm">
-                <div class="vl-arc-inner vl-arc-card--light" style="padding:0.875rem;">
-                  <div class="vl-arc-row">
-                    <span style="font-size:9.5px;font-weight:600;color:var(--vl-ink);">Google Rating</span>
-                    <svg width="14" height="14" viewBox="0 0 20 20" fill="#fbbf24" aria-hidden="true">
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.96a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.37 2.448a1 1 0 00-.364 1.118l1.287 3.96c.3.921-.755 1.688-1.54 1.118l-3.37-2.448a1 1 0 00-1.175 0l-3.37 2.448c-.784.57-1.838-.197-1.539-1.118l1.287-3.96a1 1 0 00-.364-1.118L2.05 9.387c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.96z" />
-                    </svg>
+            <div class="vibe-landing__arc-card" data-vl-arc-card>
+              <div class="vibe-landing__arc-size--sm">
+                <div class="vibe-landing__arc-inner vibe-landing__arc-card--light vibe-landing__arc-card--padded">
+                  <div class="vibe-landing__arc-row">
+                    <span class="vibe-landing__arc-label vibe-landing__arc-label--dark">{{ 'sections.vibe_landing.arc.google_rating' | t }}</span>
+                    <span class="vibe-landing__arc-star">{% render 'vl-icon', name: 'star', size: 14 %}</span>
                   </div>
                   <div>
-                    <p class="vl-tabular" style="font-size:26px;font-weight:600;color:var(--vl-ink);letter-spacing:-0.02em;line-height:1;">
-                      {{ section.settings.rating_value | escape }}<span style="font-size:14px;font-weight:400;color:#94a3b8;">/5</span>
+                    <p class="vibe-landing__arc-value vibe-landing__arc-value--lg vibe-landing__tabular">
+                      {{- section.settings.rating_value | escape -}}<span class="vibe-landing__arc-value-dim">/5</span>
                     </p>
-                    <p class="vl-tabular" style="font-size:9.5px;color:#64748b;margin-top:4px;">{{ section.settings.review_count | escape }} verified reviews</p>
+                    <p class="vibe-landing__arc-note vibe-landing__tabular">
+                      {{ 'sections.vibe_landing.arc.verified_reviews' | t: count: section.settings.review_count }}
+                    </p>
                   </div>
-                  <div style="color:#fbbf24;font-size:10px;letter-spacing:1px;" aria-hidden="true">★★★★★</div>
+                  <div class="vibe-landing__stars" aria-hidden="true">★★★★★</div>
                 </div>
               </div>
             </div>
 
-            {%- comment -%} Card 7: Somerset West Location {%- endcomment -%}
-            <div class="vl-arc-card" data-vl-arc-card>
-              <div class="vl-arc-size-sm">
-                <div class="vl-arc-inner vl-arc-card--frost">
-                  <span style="width:28px;height:28px;border-radius:8px;background:rgba(14,165,233,0.15);color:#0369a1;display:inline-flex;align-items:center;justify-content:center;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
-                  </span>
+            <div class="vibe-landing__arc-card" data-vl-arc-card>
+              <div class="vibe-landing__arc-size--sm">
+                <div class="vibe-landing__arc-inner vibe-landing__arc-card--frost">
+                  <span class="vibe-landing__arc-icon-pin">{% render 'vl-icon', name: 'pin', size: 14 %}</span>
                   <div>
-                    <p style="font-size:9.5px;font-weight:500;color:#64748b;">{{ section.settings.city_label | escape }}</p>
-                    <p style="font-size:13px;font-weight:600;color:var(--vl-ink);line-height:1.2;margin-top:2px;">{{ section.settings.venue_short | escape }}</p>
-                    <p style="font-size:9px;color:#64748b;margin-top:2px;">Somerset Crossing</p>
+                    <p class="vibe-landing__arc-label vibe-landing__arc-label--muted">{{ section.settings.city_label | escape }}</p>
+                    <p class="vibe-landing__arc-value vibe-landing__arc-value--sm">{{ section.settings.venue_short | escape }}</p>
+                    <p class="vibe-landing__arc-note">{{ 'sections.vibe_landing.arc.venue_sub' | t }}</p>
                   </div>
                 </div>
               </div>
@@ -336,276 +307,258 @@
   </div>
 
   {%- comment -%} SHOP SECTION — CURVED 3D BRAND SLIDER {%- endcomment -%}
-  <section id="vl-shop-{{ section.id }}" class="vl-shop" aria-label="{{ section.settings.shop_heading | escape }}">
-    <div class="vl-reveal">
-      <h2 class="vl-shop-heading">{{ section.settings.shop_heading | escape }}</h2>
+  <section id="VibeShop-{{ section.id }}" class="vibe-landing__shop" aria-label="{{ section.settings.shop_heading | escape }}">
+    <div class="vibe-landing__reveal">
+      <h2 class="vibe-landing__shop-heading">{{ section.settings.shop_heading | escape }}</h2>
     </div>
 
-    <div class="vl-curve-stage" data-vl-curve-stage>
-      <div class="vl-curve-track">
-        {%- for pass in (1..2) -%}
-          {%- for block in section.blocks -%}
-            {%- if block.type == 'brand_card' -%}
-              {%- assign card_url = block.settings.link | default: shop_all_url -%}
-              <a
-                href="{{ card_url }}"
-                class="vl-brand-card"
-                draggable="false"
-                data-vl-curve-card
-                {% if pass == 2 %}aria-hidden="true" tabindex="-1"{% else %}{{ block.shopify_attributes }}{% endif %}
-              >
-                {%- if block.settings.cover_image != blank -%}
-                  {%- assign brand_alt = block.settings.cover_image.alt | default: block.settings.title -%}
-                  {{
-                    block.settings.cover_image
-                    | image_url: width: 900
-                    | image_tag:
-                      widths: '360, 540, 720, 900',
-                      sizes: '(max-width: 640px) 180px, 270px',
-                      loading: 'lazy',
-                      draggable: 'false',
-                      alt: brand_alt
-                  }}
-                {%- else -%}
-                  {{ 'collection-1' | placeholder_svg_tag: 'vl-placeholder-svg' }}
-                {%- endif -%}
-
-                {%- if block.settings.variant_id != blank and pass == 1 -%}
-                  <button
-                    type="button"
-                    class="vl-brand-quick-add"
-                    data-vl-add-to-cart
-                    data-variant-id="{{ block.settings.variant_id | escape }}"
-                  >
-                    + Add
-                  </button>
-                {%- endif -%}
-
-                <div class="vl-brand-label">
-                  <span class="vl-brand-name">{{ block.settings.title | escape }}</span>
-                  {%- if block.settings.subtitle != blank -%}
-                    <span class="vl-brand-meta vl-tabular">{{ block.settings.subtitle | escape }}</span>
+    {%- if section.blocks.size > 0 -%}
+      <div class="vibe-landing__curve-stage" data-vl-curve-stage>
+        <div class="vibe-landing__curve-track">
+          {%- for pass in (1..2) -%}
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'brand_card' -%}
+                {%- liquid
+                  assign card_url = block.settings.link | default: shop_all_url
+                  assign brand_alt = block.settings.cover_image.alt | default: block.settings.title
+                  assign fallback_file = block.settings.fallback_asset | default: 'padelx-racket.jpg'
+                -%}
+                <a
+                  href="{{ card_url }}"
+                  class="vibe-landing__brand-card"
+                  draggable="false"
+                  data-vl-curve-card
+                  {% if pass == 2 %}aria-hidden="true" tabindex="-1"{% else %}{{ block.shopify_attributes }}{% endif %}
+                >
+                  {%- if block.settings.cover_image != blank -%}
+                    {{
+                      block.settings.cover_image
+                      | image_url: width: 900
+                      | image_tag:
+                        class: 'vibe-landing__brand-img',
+                        widths: '360, 540, 720, 900',
+                        sizes: '(max-width: 640px) 180px, 270px',
+                        loading: 'lazy',
+                        draggable: 'false',
+                        alt: brand_alt
+                    }}
+                  {%- else -%}
+                    <img
+                      src="{{ fallback_file | asset_url }}"
+                      alt="{{ block.settings.title | escape }}"
+                      class="vibe-landing__brand-img"
+                      width="600"
+                      height="690"
+                      loading="lazy"
+                      draggable="false"
+                    >
                   {%- endif -%}
-                </div>
-              </a>
-            {%- endif -%}
-          {%- endfor -%}
-        {%- endfor -%}
-      </div>
-    </div>
 
-    <div class="vl-shop-cta-wrap vl-reveal">
-      <a
-        href="{{ shop_all_url }}"
-        class="vl-cta-arrow vl-cta-ink"
-        style="font-size:12px;letter-spacing:0.06em;padding:0.5rem 0.5rem 0.5rem 1.25rem;"
-      >
+                  {%- if block.settings.variant_id != blank and pass == 1 -%}
+                    <button
+                      type="button"
+                      class="vibe-landing__brand-quick-add"
+                      data-vl-add-to-cart
+                      data-variant-id="{{ block.settings.variant_id | escape }}"
+                    >
+                      {{ 'sections.vibe_landing.shop.quick_add' | t }}
+                    </button>
+                  {%- endif -%}
+
+                  <div class="vibe-landing__brand-label">
+                    <span class="vibe-landing__brand-name">{{ block.settings.title | escape }}</span>
+                    {%- if block.settings.subtitle != blank -%}
+                      <span class="vibe-landing__brand-meta vibe-landing__tabular">{{ block.settings.subtitle | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                </a>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div class="vibe-landing__shop-cta-wrap vibe-landing__reveal">
+      <a href="{{ shop_all_url }}" class="vibe-landing__cta-arrow vibe-landing__cta-ink vibe-landing__cta-ink--shop">
         <span>{{ section.settings.shop_all_label | escape }}</span>
-        <span class="vl-cta-badge vl-cta-badge--lime" style="width:28px;height:28px;" aria-hidden="true">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="7" y1="17" x2="17" y2="7" />
-            <polyline points="7 7 17 7 17 17" />
-          </svg>
+        <span class="vibe-landing__cta-badge vibe-landing__cta-badge--sm vibe-landing__cta-badge--lime" aria-hidden="true">
+          {% render 'vl-icon', name: 'arrow_up_right', size: 12 %}
         </span>
       </a>
     </div>
 
-    <p class="vl-cart-status" data-vl-cart-status role="status" aria-live="polite"></p>
+    <p class="vibe-landing__cart-status" data-vl-cart-status role="status" aria-live="polite"></p>
   </section>
 
   {%- comment -%} ABOUT CLUB SECTION {%- endcomment -%}
-  <section id="vl-about-{{ section.id }}" class="vl-container vl-section-pad">
-    <div class="vl-center-head vl-reveal">
-      <h2 class="vl-about-title">
+  <section id="VibeAbout-{{ section.id }}" class="vibe-landing__container vibe-landing__section-pad">
+    <div class="vibe-landing__center-head vibe-landing__reveal">
+      <h2 class="vibe-landing__about-title">
         {{ section.settings.about_heading_start | escape }}
-        <span class="vl-badge-pulse vl-badge-pulse--sky" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="4" /></svg>
+        <span class="vibe-landing__badge-pulse vibe-landing__badge-pulse--sky" aria-hidden="true">
+          {% render 'vl-icon', name: 'dot', size: 15 %}
         </span>
         {{ section.settings.about_heading_mid | escape }}
-        <span class="vl-about-muted">
-          and
-          <span class="vl-badge-pulse vl-badge-pulse--lime" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
-            </svg>
+        <span class="vibe-landing__about-muted">
+          {{ 'sections.vibe_landing.about.and_word' | t }}
+          <span class="vibe-landing__badge-pulse vibe-landing__badge-pulse--lime" aria-hidden="true">
+            {% render 'vl-icon', name: 'layers', size: 15 %}
           </span>
           {{ section.settings.about_heading_end | escape }}
         </span>
       </h2>
     </div>
 
-    <div class="vl-about-grid">
-      {%- comment -%} Left Photo Card {%- endcomment -%}
-      <div class="vl-col-4 vl-photo-card vl-reveal">
+    <div class="vibe-landing__about-grid">
+      <div class="vibe-landing__col-4 vibe-landing__photo-card vibe-landing__reveal">
         {%- if section.settings.about_image != blank -%}
-          {%- assign about_alt = section.settings.about_image.alt | default: 'PadelX indoor courts and lounge' -%}
+          {%- assign about_alt = section.settings.about_image.alt | default: section.settings.about_chip -%}
           {{
             section.settings.about_image
             | image_url: width: 1000
             | image_tag:
+              class: 'vibe-landing__photo-media',
               widths: '400, 650, 1000',
               sizes: '(max-width: 768px) 100vw, 33vw',
               loading: 'lazy',
               alt: about_alt
           }}
         {%- else -%}
-          {{ 'lifestyle-1' | placeholder_svg_tag: 'vl-placeholder-svg' }}
+          <img
+            src="{{ about_fallback }}"
+            alt="{{ section.settings.about_chip | escape }}"
+            class="vibe-landing__photo-media"
+            width="1000"
+            height="750"
+            loading="lazy"
+          >
         {%- endif -%}
-        <div class="vl-photo-card-inner">
-          <span class="vl-photo-chip">{{ section.settings.about_chip | escape }}</span>
-          <div class="vl-photo-stat">
-            <p class="vl-stat-num vl-tabular">
-              <span data-vl-counter data-target="{{ section.settings.open_hours_count | escape }}" data-suffix=" hrs">
-                {{ section.settings.open_hours_count | escape }} hrs
+        <div class="vibe-landing__photo-card-inner">
+          <span class="vibe-landing__photo-chip">{{ section.settings.about_chip | escape }}</span>
+          <div class="vibe-landing__photo-stat">
+            <p class="vibe-landing__stat-num vibe-landing__tabular">
+              <span data-vl-counter data-target="{{ section.settings.open_hours_count | escape }}" data-suffix="{{ hours_suffix }}">
+                {{- section.settings.open_hours_count | escape -}}{{ hours_suffix }}
               </span>
             </p>
-            <p style="margin-top:0.5rem;font-size:11px;line-height:1.55;color:#475569;">
-              {{ section.settings.open_hours_note | escape }}
-            </p>
+            <p class="vibe-landing__stat-note">{{ section.settings.open_hours_note | escape }}</p>
           </div>
         </div>
       </div>
 
-      {%- comment -%} Middle Review Card {%- endcomment -%}
-      <div class="vl-col-4 vl-review-card vl-reveal" style="transition-delay:0.08s;">
+      <div class="vibe-landing__col-4 vibe-landing__review-card vibe-landing__reveal vibe-landing__reveal--delay-1">
         <div>
-          <p style="font-size:11px;font-weight:500;color:#64748b;">Google Club Rating</p>
-          <p class="vl-stat-num vl-tabular" style="margin-top:0.25rem;">
-            {{ section.settings.rating_value | escape }}<span style="font-size:1.5rem;color:#94a3b8;">/5</span>
+          <p class="vibe-landing__stat-label">{{ 'sections.vibe_landing.about.google_rating_label' | t }}</p>
+          <p class="vibe-landing__stat-num vibe-landing__stat-num--spaced vibe-landing__tabular">
+            {{- section.settings.rating_value | escape -}}<span class="vibe-landing__stat-denom">/5</span>
           </p>
-          <p class="vl-tabular" style="margin-top:0.25rem;font-size:11px;color:#64748b;">
-            Based on {{ section.settings.review_count | escape }} reviews
+          <p class="vibe-landing__stat-note vibe-landing__tabular">
+            {{ 'sections.vibe_landing.about.based_on' | t: count: section.settings.review_count }}
           </p>
         </div>
-        <div style="margin-top:1.5rem;">
-          <div style="color:#fbbf24;font-size:14px;margin-bottom:0.5rem;letter-spacing:1px;" aria-hidden="true">★★★★★</div>
-          <p style="font-size:12.5px;line-height:1.6;color:#334155;">
-            &ldquo;{{ section.settings.review_quote | escape }}&rdquo;
-          </p>
-          <p style="margin-top:0.5rem;font-size:10.5px;font-weight:600;color:#64748b;">
-            — {{ section.settings.review_author | escape }}
-          </p>
+        <div class="vibe-landing__review-body">
+          <div class="vibe-landing__stars vibe-landing__stars--md" aria-hidden="true">★★★★★</div>
+          <p class="vibe-landing__review-quote">&ldquo;{{ section.settings.review_quote | escape }}&rdquo;</p>
+          <p class="vibe-landing__review-author">— {{ section.settings.review_author | escape }}</p>
         </div>
       </div>
 
-      {%- comment -%} Right Stacked Cards {%- endcomment -%}
-      <div class="vl-col-4 vl-stack vl-reveal" style="transition-delay:0.16s;">
-        <div class="vl-lime-card">
+      <div class="vibe-landing__col-4 vibe-landing__stack vibe-landing__reveal vibe-landing__reveal--delay-2">
+        <div class="vibe-landing__lime-card">
           <div>
-            <p style="font-size:11px;font-weight:500;color:rgba(17,19,21,0.7);">International Brands</p>
-            <p class="vl-stat-num vl-tabular" style="margin-top:0.25rem;">
+            <p class="vibe-landing__stat-label vibe-landing__stat-label--dark">{{ 'sections.vibe_landing.about.international_brands' | t }}</p>
+            <p class="vibe-landing__stat-num vibe-landing__stat-num--spaced vibe-landing__tabular">
               <span data-vl-counter data-target="{{ section.settings.brands_stat_number | escape }}" data-suffix="+">
-                {{ section.settings.brands_stat_number | escape }}+
+                {{- section.settings.brands_stat_number | escape -}}+
               </span>
             </p>
           </div>
-          <p style="margin-top:1rem;font-size:12px;line-height:1.6;color:rgba(17,19,21,0.82);">
-            {{ section.settings.brands_stat_note | escape }}
-          </p>
+          <p class="vibe-landing__stat-note vibe-landing__stat-note--lime">{{ section.settings.brands_stat_note | escape }}</p>
         </div>
 
-        <div class="vl-call-card">
+        <div class="vibe-landing__call-card">
           <div>
-            <p style="font-size:10px;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.06em;">Call the Club</p>
-            <a href="{{ phone_href }}" class="vl-tabular" style="font-size:14px;font-weight:600;">
-              {{ section.settings.phone_display | escape }}
-            </a>
+            <p class="vibe-landing__call-kicker">{{ 'sections.vibe_landing.about.call_club' | t }}</p>
+            <a href="{{ phone_href }}" class="vibe-landing__call-link vibe-landing__tabular">{{ section.settings.phone_display | escape }}</a>
           </div>
-          <span class="vl-call-chip">{{ section.settings.city_label | escape }}</span>
+          <span class="vibe-landing__call-chip">{{ section.settings.city_label | escape }}</span>
         </div>
       </div>
     </div>
   </section>
 
   {%- comment -%} SERVICES / EXPERIENCE SECTION {%- endcomment -%}
-  <section id="vl-services-{{ section.id }}" class="vl-container vl-section-pad">
-    <div class="vl-center-head vl-reveal">
-      <h2 class="vl-services-title">{{ section.settings.services_heading | escape }}</h2>
-      <p class="vl-services-sub">{{ section.settings.services_subtext | escape }}</p>
-      <div style="margin-top:1.5rem;">
-        <button type="button" class="vl-cta-arrow vl-cta-ink" data-vl-open-modal>
+  <section id="VibeServices-{{ section.id }}" class="vibe-landing__container vibe-landing__section-pad">
+    <div class="vibe-landing__center-head vibe-landing__reveal">
+      <h2 class="vibe-landing__services-title">{{ section.settings.services_heading | escape }}</h2>
+      <p class="vibe-landing__services-sub">{{ section.settings.services_subtext | escape }}</p>
+      <div class="vibe-landing__services-cta">
+        <button type="button" class="vibe-landing__cta-arrow vibe-landing__cta-ink" data-vl-open-modal>
           <span>{{ section.settings.book_cta_label | escape }}</span>
-          <span class="vl-cta-badge vl-cta-badge--lime" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="7" y1="17" x2="17" y2="7" />
-              <polyline points="7 7 17 7 17 17" />
-            </svg>
+          <span class="vibe-landing__cta-badge vibe-landing__cta-badge--lime" aria-hidden="true">
+            {% render 'vl-icon', name: 'arrow_up_right', size: 14 %}
           </span>
         </button>
       </div>
     </div>
 
-    <div class="vl-bento-shell vl-reveal">
-      <div class="vl-bento-grid">
-        <article class="vl-col-3 vl-service-card">
+    <div class="vibe-landing__bento-shell vibe-landing__reveal">
+      <div class="vibe-landing__bento-grid">
+        <article class="vibe-landing__col-3 vibe-landing__service-card">
           <div>
-            <span class="vl-service-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <line x1="12" y1="5" x2="12" y2="19" />
-              </svg>
-            </span>
+            <span class="vibe-landing__service-icon" aria-hidden="true">{% render 'vl-icon', name: 'court', size: 16 %}</span>
           </div>
-          <div style="margin-top:2rem;">
-            <h3 style="font-size:18px;font-weight:500;letter-spacing:-0.02em;color:var(--vl-ink);">{{ section.settings.service1_title | escape }}</h3>
-            <p style="margin-top:0.5rem;font-size:12px;line-height:1.6;color:#64748b;">{{ section.settings.service1_text | escape }}</p>
+          <div class="vibe-landing__service-copy">
+            <h3 class="vibe-landing__service-title">{{ section.settings.service1_title | escape }}</h3>
+            <p class="vibe-landing__service-text">{{ section.settings.service1_text | escape }}</p>
           </div>
         </article>
 
-        <article class="vl-col-3 vl-service-card">
+        <article class="vibe-landing__col-3 vibe-landing__service-card">
           <div>
-            <span class="vl-service-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 8h1a4 4 0 0 1 0 8h-1" />
-                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" />
-                <line x1="6" y1="1" x2="6" y2="4" />
-                <line x1="10" y1="1" x2="10" y2="4" />
-                <line x1="14" y1="1" x2="14" y2="4" />
-              </svg>
-            </span>
+            <span class="vibe-landing__service-icon" aria-hidden="true">{% render 'vl-icon', name: 'coffee', size: 16 %}</span>
           </div>
-          <div style="margin-top:2rem;">
-            <h3 style="font-size:18px;font-weight:500;letter-spacing:-0.02em;color:var(--vl-ink);">{{ section.settings.service2_title | escape }}</h3>
-            <p style="margin-top:0.5rem;font-size:12px;line-height:1.6;color:#64748b;">{{ section.settings.service2_text | escape }}</p>
+          <div class="vibe-landing__service-copy">
+            <h3 class="vibe-landing__service-title">{{ section.settings.service2_title | escape }}</h3>
+            <p class="vibe-landing__service-text">{{ section.settings.service2_text | escape }}</p>
           </div>
         </article>
 
-        <article class="vl-col-6 vl-service-card vl-service-card--wide">
-          <div class="vl-wide-copy">
+        <article class="vibe-landing__col-6 vibe-landing__service-card vibe-landing__service-card--wide">
+          <div class="vibe-landing__wide-copy">
             <div>
-              <span class="vl-service-icon" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <path d="M16 10a4 4 0 0 1-8 0" />
-                </svg>
-              </span>
+              <span class="vibe-landing__service-icon" aria-hidden="true">{% render 'vl-icon', name: 'bag', size: 16 %}</span>
             </div>
-            <div style="margin-top:1.5rem;">
-              <h3 style="font-size:18px;font-weight:500;letter-spacing:-0.02em;color:var(--vl-ink);">{{ section.settings.service3_title | escape }}</h3>
-              <p style="margin-top:0.5rem;font-size:12px;line-height:1.6;color:#64748b;">{{ section.settings.service3_text | escape }}</p>
-              <a href="{{ shop_all_url }}" style="display:inline-flex;align-items:center;gap:0.25rem;margin-top:0.75rem;font-size:11px;font-weight:600;color:var(--vl-blue);">
-                Visit online store →
-              </a>
+            <div class="vibe-landing__service-copy--wide">
+              <h3 class="vibe-landing__service-title">{{ section.settings.service3_title | escape }}</h3>
+              <p class="vibe-landing__service-text">{{ section.settings.service3_text | escape }}</p>
+              <a href="{{ shop_all_url }}" class="vibe-landing__service-link">{{ 'sections.vibe_landing.shop.online_store_link' | t }}</a>
             </div>
           </div>
 
-          <div class="vl-wide-media">
+          <div class="vibe-landing__wide-media">
             {%- if section.settings.service3_image != blank -%}
               {%- assign service3_alt = section.settings.service3_image.alt | default: section.settings.service3_title -%}
               {{
                 section.settings.service3_image
                 | image_url: width: 1000
                 | image_tag:
+                  class: 'vibe-landing__wide-img',
                   widths: '400, 700, 1000',
                   sizes: '(max-width: 768px) 100vw, 28vw',
                   loading: 'lazy',
                   alt: service3_alt
               }}
             {%- else -%}
-              {{ 'product-1' | placeholder_svg_tag: 'vl-placeholder-svg' }}
+              <img
+                src="{{ service3_fallback }}"
+                alt="{{ section.settings.service3_title | escape }}"
+                class="vibe-landing__wide-img"
+                width="900"
+                height="675"
+                loading="lazy"
+              >
             {%- endif -%}
           </div>
         </article>
@@ -615,90 +568,77 @@
 
   {%- comment -%} SECTION FOOTER {%- endcomment -%}
   {%- if section.settings.show_footer -%}
-    <footer class="vl-footer">
-      <div class="vl-container">
-        <div class="vl-footer-top">
+    <footer class="vibe-landing__footer">
+      <div class="vibe-landing__container">
+        <div class="vibe-landing__footer-top">
           <div>
-            <div class="vl-footer-brand">
-              <span class="vl-footer-px">{{ section.settings.footer_monogram | escape }}</span>
+            <div class="vibe-landing__footer-brand">
+              <span class="vibe-landing__footer-px">{{ section.settings.footer_monogram | escape }}</span>
               <span>{{ section.settings.brand_name | escape }}</span>
             </div>
-            <p style="margin-top:0.5rem;font-size:12px;color:#64748b;max-width:24rem;line-height:1.6;">
+            <p class="vibe-landing__footer-meta">
               {{ section.settings.address | escape }}<br>
               {{ section.settings.hours_full | escape }} •
-              <a href="mailto:{{ section.settings.email | escape }}" style="text-decoration:underline;">{{ section.settings.email | escape }}</a> •
-              <a href="{{ phone_href }}" class="vl-tabular">{{ section.settings.phone_display | escape }}</a>
+              <a href="mailto:{{ section.settings.email | escape }}" class="vibe-landing__footer-link">{{ section.settings.email | escape }}</a> •
+              <a href="{{ phone_href }}" class="vibe-landing__footer-phone vibe-landing__tabular">{{ section.settings.phone_display | escape }}</a>
             </p>
           </div>
 
-          <div class="vl-social-row">
+          <div class="vibe-landing__social-row">
             {%- if instagram_url != blank -%}
-              <a href="{{ instagram_url }}" target="_blank" rel="noopener noreferrer" class="vl-social-pill">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                </svg>
-                Instagram
+              <a href="{{ instagram_url }}" target="_blank" rel="noopener noreferrer" class="vibe-landing__social-pill">
+                {% render 'vl-icon', name: 'instagram', size: 15 %}
+                {{ 'general.social.instagram' | t }}
               </a>
             {%- endif -%}
             {%- if facebook_url != blank -%}
-              <a href="{{ facebook_url }}" target="_blank" rel="noopener noreferrer" class="vl-social-pill">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
-                </svg>
-                Facebook
+              <a href="{{ facebook_url }}" target="_blank" rel="noopener noreferrer" class="vibe-landing__social-pill">
+                {% render 'vl-icon', name: 'facebook', size: 15 %}
+                {{ 'general.social.facebook' | t }}
               </a>
             {%- endif -%}
           </div>
         </div>
 
-        <div class="vl-footer-bottom">
-          <p>{{ section.settings.copyright_text | escape }}</p>
-          <p>{{ section.settings.footer_tagline | escape }}</p>
+        <div class="vibe-landing__footer-bottom">
+          <p class="vibe-landing__footer-copy">{{ section.settings.copyright_text | escape }}</p>
+          <p class="vibe-landing__footer-copy">{{ section.settings.footer_tagline | escape }}</p>
         </div>
       </div>
     </footer>
   {%- endif -%}
 
-  {%- comment -%} BOOKING MODAL {%- endcomment -%}
+  {%- comment -%} ACCESSIBLE BOOKING MODAL {%- endcomment -%}
   <div
-    class="vl-modal-backdrop"
+    class="vibe-landing__modal-backdrop"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="vl-book-title-{{ section.id }}"
+    aria-labelledby="VibeBookTitle-{{ section.id }}"
     data-vl-modal
     hidden
   >
-    <div class="vl-modal-panel">
-      <button type="button" class="vl-modal-close" aria-label="Close modal" data-vl-modal-close>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18" />
-          <line x1="6" y1="6" x2="18" y2="18" />
-        </svg>
+    <div class="vibe-landing__modal-panel">
+      <button type="button" class="vibe-landing__modal-close" aria-label="{{ 'general.accessibility.close_modal' | t }}" data-vl-modal-close>
+        {% render 'vl-icon', name: 'close', size: 16 %}
       </button>
 
-      <span style="display:inline-flex;align-items:center;padding:0.25rem 0.75rem;border-radius:9999px;background:rgba(212,250,83,0.6);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--vl-ink);">
-        {{ section.settings.venue_short | escape }}
-      </span>
-      <h3 id="vl-book-title-{{ section.id }}" style="margin-top:0.75rem;font-size:1.5rem;font-weight:500;letter-spacing:-0.02em;color:var(--vl-ink);">
-        {{ section.settings.modal_title | escape }}
-      </h3>
-      <p style="margin-top:0.375rem;font-size:12px;color:#64748b;">
-        {{ section.settings.short_address | escape }} • Daily {{ section.settings.hours_short | escape }}
+      <span class="vibe-landing__modal-chip">{{ section.settings.venue_short | escape }}</span>
+      <h3 id="VibeBookTitle-{{ section.id }}" class="vibe-landing__modal-title">{{ section.settings.modal_title | escape }}</h3>
+      <p class="vibe-landing__modal-sub">
+        {{ section.settings.short_address | escape }} • {{ 'sections.vibe_landing.modal.daily_label' | t }} {{ section.settings.hours_short | escape }}
       </p>
 
-      <div style="margin-top:1.25rem;display:flex;flex-direction:column;gap:0.75rem;">
-        <a href="{{ booking_url }}" target="_blank" rel="noopener noreferrer" class="vl-modal-action vl-modal-action--primary">
+      <div class="vibe-landing__modal-actions">
+        <a href="{{ booking_url }}" target="_blank" rel="noopener noreferrer" class="vibe-landing__modal-action vibe-landing__modal-action--primary">
           <span>{{ section.settings.modal_primary_label | escape }}</span>
           <span aria-hidden="true">↗</span>
         </a>
-        <a href="{{ phone_href }}" class="vl-modal-action vl-modal-action--soft">
-          <span>Call Club: {{ section.settings.phone_display | escape }}</span>
+        <a href="{{ phone_href }}" class="vibe-landing__modal-action vibe-landing__modal-action--soft">
+          <span>{{ 'sections.vibe_landing.modal.call_prefix' | t }} {{ section.settings.phone_display | escape }}</span>
           <span aria-hidden="true">↗</span>
         </a>
-        <a href="mailto:{{ section.settings.email | escape }}" class="vl-modal-action vl-modal-action--soft">
-          <span>Email: {{ section.settings.email | escape }}</span>
+        <a href="mailto:{{ section.settings.email | escape }}" class="vibe-landing__modal-action vibe-landing__modal-action--soft">
+          <span>{{ 'sections.vibe_landing.modal.email_prefix' | t }} {{ section.settings.email | escape }}</span>
           <span aria-hidden="true">↗</span>
         </a>
       </div>
@@ -708,447 +648,445 @@
 
 {% schema %}
 {
-  "name": "PadelX Landing Page",
+  "name": "t:sections.vibe_landing.name",
   "tag": "section",
   "class": "vibe-landing-section",
   "settings": [
     {
       "type": "header",
-      "content": "Brand & Theme"
-    },
-    {
-      "type": "checkbox",
-      "id": "load_google_font",
-      "label": "Load Poppins from Google Fonts",
-      "default": true,
-      "info": "Disable if your theme already bundles Poppins locally."
+      "content": "t:sections.vibe_landing.settings.header_brand.content"
     },
     {
       "type": "text",
       "id": "brand_name",
-      "label": "Full brand name",
+      "label": "t:sections.vibe_landing.settings.brand_name.label",
       "default": "PadelX South Africa"
     },
     {
       "type": "text",
       "id": "brand_prefix",
-      "label": "Header wordmark prefix",
+      "label": "t:sections.vibe_landing.settings.brand_prefix.label",
       "default": "Padel"
     },
     {
       "type": "text",
       "id": "brand_highlight",
-      "label": "Header wordmark accent",
+      "label": "t:sections.vibe_landing.settings.brand_highlight.label",
       "default": "X"
     },
     {
       "type": "color",
       "id": "bg_color",
-      "label": "Background color",
-      "default": "#ffffff"
+      "label": "t:sections.vibe_landing.settings.bg_color.label"
     },
     {
       "type": "color",
       "id": "ink_color",
-      "label": "Primary ink color",
-      "default": "#111315"
+      "label": "t:sections.vibe_landing.settings.ink_color.label"
     },
     {
       "type": "color",
       "id": "surface_color",
-      "label": "Card surface color",
-      "default": "#f5f6f7"
+      "label": "t:sections.vibe_landing.settings.surface_color.label"
     },
     {
       "type": "color",
       "id": "accent_color",
-      "label": "Accent lime color",
-      "default": "#d4fa53"
+      "label": "t:sections.vibe_landing.settings.accent_color.label"
     },
     {
       "type": "color",
       "id": "accent_hover_color",
-      "label": "Accent hover color",
-      "default": "#c3ec3d"
+      "label": "t:sections.vibe_landing.settings.accent_hover_color.label"
     },
     {
       "type": "color",
       "id": "blue_color",
-      "label": "Link blue color",
-      "default": "#0a5fa8"
+      "label": "t:sections.vibe_landing.settings.blue_color.label"
     },
     {
       "type": "header",
-      "content": "Hero Section"
+      "content": "t:sections.vibe_landing.settings.header_hero.content"
     },
     {
       "type": "image_picker",
       "id": "hero_bg_image",
-      "label": "Hero background image"
+      "label": "t:sections.vibe_landing.settings.hero_bg_image.label",
+      "info": "t:sections.vibe_landing.settings.hero_bg_image.info"
     },
     {
       "type": "text",
       "id": "hero_heading_line1",
-      "label": "Headline line 1",
+      "label": "t:sections.vibe_landing.settings.hero_heading_line1.label",
       "default": "Where the game"
     },
     {
       "type": "text",
       "id": "hero_heading_line2",
-      "label": "Headline line 2 (light)",
+      "label": "t:sections.vibe_landing.settings.hero_heading_line2.label",
       "default": "comes alive"
     },
     {
       "type": "textarea",
       "id": "hero_subtext",
-      "label": "Hero subtext",
+      "label": "t:sections.vibe_landing.settings.hero_subtext.label",
       "default": "Premium indoor padel courts, top international racket brands, and a passionate community at PadelX South Africa."
     },
     {
       "type": "text",
       "id": "hero_secondary_cta",
-      "label": "Secondary button label",
+      "label": "t:sections.vibe_landing.settings.hero_secondary_cta.label",
       "default": "Shop Rackets"
     },
     {
       "type": "text",
       "id": "book_cta_label",
-      "label": "Booking button label",
+      "label": "t:sections.vibe_landing.settings.book_cta_label.label",
       "default": "Book a Court"
     },
     {
       "type": "header",
-      "content": "Shop Brand Slider"
+      "content": "t:sections.vibe_landing.settings.header_shop.content"
     },
     {
       "type": "text",
       "id": "shop_heading",
-      "label": "Slider heading",
+      "label": "t:sections.vibe_landing.settings.shop_heading.label",
       "default": "Gear up with top padel brands"
     },
     {
       "type": "text",
       "id": "shop_all_label",
-      "label": "Shop All button label",
+      "label": "t:sections.vibe_landing.settings.shop_all_label.label",
       "default": "Shop All"
     },
     {
       "type": "url",
       "id": "shop_all_url",
-      "label": "Shop All URL"
+      "label": "t:sections.vibe_landing.settings.shop_all_url.label"
     },
     {
       "type": "header",
-      "content": "About Club & Stats"
+      "content": "t:sections.vibe_landing.settings.header_about.content"
     },
     {
       "type": "text",
       "id": "about_heading_start",
-      "label": "About heading start",
+      "label": "t:sections.vibe_landing.settings.about_heading_start.label",
       "default": "South Africa's premier indoor padel club built for"
     },
     {
       "type": "text",
       "id": "about_heading_mid",
-      "label": "About heading middle",
+      "label": "t:sections.vibe_landing.settings.about_heading_mid.label",
       "default": "players"
     },
     {
       "type": "text",
       "id": "about_heading_end",
-      "label": "About heading end",
+      "label": "t:sections.vibe_landing.settings.about_heading_end.label",
       "default": "community"
     },
     {
       "type": "image_picker",
       "id": "about_image",
-      "label": "About photo card image"
+      "label": "t:sections.vibe_landing.settings.about_image.label",
+      "info": "t:sections.vibe_landing.settings.about_image.info"
     },
     {
       "type": "text",
       "id": "about_chip",
-      "label": "Photo card chip label",
+      "label": "t:sections.vibe_landing.settings.about_chip.label",
       "default": "Somerset Crossing"
     },
     {
       "type": "text",
       "id": "open_hours_count",
-      "label": "Daily open hours (number)",
+      "label": "t:sections.vibe_landing.settings.open_hours_count.label",
       "default": "16"
     },
     {
       "type": "text",
       "id": "open_hours_note",
-      "label": "Daily open hours note",
+      "label": "t:sections.vibe_landing.settings.open_hours_note.label",
       "default": "Open daily from 06:00 to 22:00 at 12 Pacific Close, Somerset West."
     },
     {
       "type": "text",
       "id": "rating_value",
-      "label": "Google rating score",
+      "label": "t:sections.vibe_landing.settings.rating_value.label",
       "default": "4.6"
     },
     {
       "type": "text",
       "id": "review_count",
-      "label": "Verified review count",
+      "label": "t:sections.vibe_landing.settings.review_count.label",
       "default": "81"
     },
     {
       "type": "textarea",
       "id": "review_quote",
-      "label": "Featured review quote",
+      "label": "t:sections.vibe_landing.settings.review_quote.label",
       "default": "Best place to play padel in Somerset West. Indoors means weather isn't so much of a factor. Equipment to rent and buy, couches, kids play area, eatery and drinks."
     },
     {
       "type": "text",
       "id": "review_author",
-      "label": "Review author",
+      "label": "t:sections.vibe_landing.settings.review_author.label",
       "default": "Verified Google Reviewer"
     },
     {
       "type": "text",
       "id": "brands_stat_number",
-      "label": "Brands count (number)",
+      "label": "t:sections.vibe_landing.settings.brands_stat_number.label",
       "default": "6"
     },
     {
       "type": "textarea",
       "id": "brands_stat_note",
-      "label": "Brands card description",
+      "label": "t:sections.vibe_landing.settings.brands_stat_note.label",
       "default": "HEAD, Adidas, Bullpadel, Babolat, NOX, and Outer Armour stocked in-store & online."
     },
     {
       "type": "header",
-      "content": "Services & Experience"
+      "content": "t:sections.vibe_landing.settings.header_services.content"
     },
     {
       "type": "text",
       "id": "services_heading",
-      "label": "Services heading",
+      "label": "t:sections.vibe_landing.settings.services_heading.label",
       "default": "Quality gear, great courts, and a welcoming lounge"
     },
     {
       "type": "text",
       "id": "services_subtext",
-      "label": "Services subtext",
+      "label": "t:sections.vibe_landing.settings.services_subtext.label",
       "default": "Play better. Gear up. Live padel — all under one roof in Somerset West."
     },
     {
       "type": "text",
       "id": "service1_title",
-      "label": "Service 1 title",
+      "label": "t:sections.vibe_landing.settings.service1_title.label",
       "default": "Indoor Courts"
     },
     {
       "type": "textarea",
       "id": "service1_text",
-      "label": "Service 1 description",
+      "label": "t:sections.vibe_landing.settings.service1_text.label",
       "default": "Weather-proof glass courts open 7 days a week so wind or rain never stops your match."
     },
     {
       "type": "text",
       "id": "service2_title",
-      "label": "Service 2 title",
+      "label": "t:sections.vibe_landing.settings.service2_title.label",
       "default": "Lounge & Eatery"
     },
     {
       "type": "textarea",
       "id": "service2_text",
-      "label": "Service 2 description",
+      "label": "t:sections.vibe_landing.settings.service2_text.label",
       "default": "Relax on court-side couches with snacks, drinks (beer & gin), and a kids play area."
     },
     {
       "type": "text",
       "id": "service3_title",
-      "label": "Service 3 title",
+      "label": "t:sections.vibe_landing.settings.service3_title.label",
       "default": "Pro Shop & Rentals"
     },
     {
       "type": "textarea",
       "id": "service3_text",
-      "label": "Service 3 description",
+      "label": "t:sections.vibe_landing.settings.service3_text.label",
       "default": "Rent gear for your session or upgrade to the latest rackets from HEAD, Adidas, Bullpadel, Babolat & NOX."
     },
     {
       "type": "image_picker",
       "id": "service3_image",
-      "label": "Service 3 photo"
+      "label": "t:sections.vibe_landing.settings.service3_image.label",
+      "info": "t:sections.vibe_landing.settings.service3_image.info"
     },
     {
       "type": "header",
-      "content": "Contact, Modal & Footer"
+      "content": "t:sections.vibe_landing.settings.header_contact.content"
     },
     {
       "type": "checkbox",
       "id": "show_footer",
-      "label": "Show section footer",
+      "label": "t:sections.vibe_landing.settings.show_footer.label",
       "default": true,
-      "info": "Disable if your Shopify theme renders its own global footer."
+      "info": "t:sections.vibe_landing.settings.show_footer.info"
     },
     {
       "type": "text",
       "id": "footer_monogram",
-      "label": "Footer badge monogram",
+      "label": "t:sections.vibe_landing.settings.footer_monogram.label",
       "default": "PX"
     },
     {
       "type": "text",
       "id": "venue_short",
-      "label": "Venue short name",
+      "label": "t:sections.vibe_landing.settings.venue_short.label",
       "default": "Somerset West"
     },
     {
       "type": "text",
       "id": "city_label",
-      "label": "City label",
+      "label": "t:sections.vibe_landing.settings.city_label.label",
       "default": "Cape Town"
     },
     {
       "type": "text",
       "id": "short_address",
-      "label": "Short address",
+      "label": "t:sections.vibe_landing.settings.short_address.label",
       "default": "12 Pacific Close, Somerset Crossing"
     },
     {
       "type": "text",
       "id": "address",
-      "label": "Full address",
+      "label": "t:sections.vibe_landing.settings.address.label",
       "default": "12 Pacific Close, Somerset Crossing, Somerset West, Cape Town, 7130"
     },
     {
       "type": "text",
       "id": "hours_short",
-      "label": "Hours (short)",
+      "label": "t:sections.vibe_landing.settings.hours_short.label",
       "default": "06:00–22:00"
     },
     {
       "type": "text",
       "id": "hours_full",
-      "label": "Hours (full)",
+      "label": "t:sections.vibe_landing.settings.hours_full.label",
       "default": "Monday – Sunday: 06:00 – 22:00"
     },
     {
       "type": "text",
       "id": "phone_display",
-      "label": "Phone display",
+      "label": "t:sections.vibe_landing.settings.phone_display.label",
       "default": "072 188 5925"
     },
     {
       "type": "text",
       "id": "phone_href",
-      "label": "Phone tel: link",
+      "label": "t:sections.vibe_landing.settings.phone_href.label",
       "default": "tel:+27721885925"
     },
     {
       "type": "text",
       "id": "email",
-      "label": "Email address",
+      "label": "t:sections.vibe_landing.settings.email.label",
       "default": "info@padelx.co.za"
     },
     {
       "type": "url",
       "id": "booking_url",
-      "label": "Booking URL"
+      "label": "t:sections.vibe_landing.settings.booking_url.label"
     },
     {
       "type": "url",
       "id": "instagram_url",
-      "label": "Instagram URL"
+      "label": "t:sections.vibe_landing.settings.instagram_url.label"
     },
     {
       "type": "url",
       "id": "facebook_url",
-      "label": "Facebook URL"
+      "label": "t:sections.vibe_landing.settings.facebook_url.label"
     },
     {
       "type": "text",
       "id": "modal_title",
-      "label": "Booking modal title",
+      "label": "t:sections.vibe_landing.settings.modal_title.label",
       "default": "Book at PadelX"
     },
     {
       "type": "text",
       "id": "modal_primary_label",
-      "label": "Booking modal primary link label",
+      "label": "t:sections.vibe_landing.settings.modal_primary_label.label",
       "default": "Book Online on padelx.co.za"
     },
     {
       "type": "text",
       "id": "copyright_text",
-      "label": "Copyright text",
+      "label": "t:sections.vibe_landing.settings.copyright_text.label",
       "default": "© 2026 PadelX South Africa (padelx.co.za). All rights reserved."
     },
     {
       "type": "text",
       "id": "footer_tagline",
-      "label": "Footer tagline",
+      "label": "t:sections.vibe_landing.settings.footer_tagline.label",
       "default": "Play better. Gear up. Live padel."
     }
   ],
   "blocks": [
     {
       "type": "brand_card",
-      "name": "Brand card",
+      "name": "t:sections.vibe_landing.blocks.brand_card.name",
       "settings": [
         {
           "type": "text",
           "id": "title",
-          "label": "Brand name",
+          "label": "t:sections.vibe_landing.blocks.brand_card.settings.title.label",
           "default": "HEAD"
         },
         {
           "type": "text",
           "id": "subtitle",
-          "label": "Starting price or subtitle",
+          "label": "t:sections.vibe_landing.blocks.brand_card.settings.subtitle.label",
           "default": "R 5,699"
         },
         {
           "type": "image_picker",
           "id": "cover_image",
-          "label": "Cover image"
+          "label": "t:sections.vibe_landing.blocks.brand_card.settings.cover_image.label",
+          "info": "t:sections.vibe_landing.blocks.brand_card.settings.cover_image.info"
+        },
+        {
+          "type": "text",
+          "id": "fallback_asset",
+          "label": "t:sections.vibe_landing.blocks.brand_card.settings.fallback_asset.label",
+          "default": "padelx-brand-head.jpg",
+          "info": "t:sections.vibe_landing.blocks.brand_card.settings.fallback_asset.info"
         },
         {
           "type": "url",
           "id": "link",
-          "label": "Collection or product link"
+          "label": "t:sections.vibe_landing.blocks.brand_card.settings.link.label"
         },
         {
           "type": "text",
           "id": "variant_id",
-          "label": "Optional Shopify Variant ID",
-          "info": "Enter a numeric Variant ID to show a + Add quick-add button using /cart/add.js."
+          "label": "t:sections.vibe_landing.blocks.brand_card.settings.variant_id.label",
+          "info": "t:sections.vibe_landing.blocks.brand_card.settings.variant_id.info"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "PadelX Landing Page",
+      "name": "t:sections.vibe_landing.presets.name",
       "blocks": [
         {
           "type": "brand_card",
-          "settings": { "title": "HEAD", "subtitle": "R 5,699" }
+          "settings": { "title": "HEAD", "subtitle": "R 5,699", "fallback_asset": "padelx-brand-head.jpg" }
         },
         {
           "type": "brand_card",
-          "settings": { "title": "Adidas", "subtitle": "R 8,495" }
+          "settings": { "title": "Adidas", "subtitle": "R 8,495", "fallback_asset": "padelx-brand-adidas.jpg" }
         },
         {
           "type": "brand_card",
-          "settings": { "title": "BULLPADEL", "subtitle": "R 7,295" }
+          "settings": { "title": "BULLPADEL", "subtitle": "R 7,295", "fallback_asset": "padelx-brand-bullpadel.jpg" }
         },
         {
           "type": "brand_card",
-          "settings": { "title": "BABOLAT", "subtitle": "R 5,700" }
+          "settings": { "title": "BABOLAT", "subtitle": "R 5,700", "fallback_asset": "padelx-racket.jpg" }
         },
         {
           "type": "brand_card",
-          "settings": { "title": "NOX", "subtitle": "R 7,495" }
+          "settings": { "title": "NOX", "subtitle": "R 7,495", "fallback_asset": "padelx-brand-nox.jpg" }
         },
         {
           "type": "brand_card",
-          "settings": { "title": "Outer Armour", "subtitle": "Accessories & Gear" }
+          "settings": { "title": "Outer Armour", "subtitle": "Accessories & Gear", "fallback_asset": "padelx-indoor.jpg" }
         }
       ]
     }

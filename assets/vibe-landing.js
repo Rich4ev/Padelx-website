@@ -1,470 +1,515 @@
 /**
- * PadelX South Africa — Shopify Online Store 2.0 Section Script
- * Strictly scoped to `#shopify-section-<section.id>` so multiple sections and
- * theme scripts never conflict. Handles Shopify Theme Editor reloads cleanly.
+ * PadelX South Africa — Shopify Online Store 2.0 Section Module
+ * - Zero global scope pollution (module IIFE + ES6 class)
+ * - Uses const/let (no var), for...of loops (no forEach), and private # methods
+ * - Scoped strictly to each `.shopify-section` instance
+ * - Cleanly supports Shopify Theme Editor load/unload lifecycle events
  */
-(function () {
+(() => {
   'use strict';
 
-  var instances = new WeakMap();
+  const instances = new WeakMap();
 
-  function shortestWrappedDelta(index, center, count) {
-    var d = (index - center) % count;
-    if (d > count / 2) d -= count;
-    if (d < -count / 2) d += count;
-    return d;
-  }
+  const shortestWrappedDelta = (index, center, count) => {
+    let delta = (index - center) % count;
+    if (delta > count / 2) delta -= count;
+    if (delta < -count / 2) delta += count;
+    return delta;
+  };
 
-  function smoothstep(edge0, edge1, x) {
-    var t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  const smoothstep = (edge0, edge1, x) => {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
     return t * t * (3 - 2 * t);
-  }
+  };
 
-  function initVibeLanding(sectionEl) {
-    if (!sectionEl) return;
-    var root = sectionEl.querySelector('[data-vl-root]');
-    if (!root) return;
+  class VibeLandingController {
+    #root;
+    #cleanups = [];
+    #prefersReduced = false;
 
-    // Clean up any existing instance on this section (e.g. Theme Editor re-render)
-    var prev = instances.get(sectionEl);
-    if (prev && typeof prev.destroy === 'function') {
-      prev.destroy();
+    constructor(sectionEl) {
+      this.#root = sectionEl.querySelector('[data-vl-root]');
+      if (!this.#root) return;
+
+      this.#prefersReduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      this.#bindMenu();
+      this.#bindModal();
+      this.#initArcCarousel();
+      this.#initCurveSlider();
+      this.#bindQuickAdd();
+      this.#initScrollReveal();
     }
 
-    var cleanups = [];
-    var prefersReduced = window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    destroy() {
+      for (const cleanup of this.#cleanups) {
+        cleanup();
+      }
+      this.#cleanups = [];
+    }
 
-    function listen(target, type, handler, opts) {
+    #listen(target, type, handler, options) {
       if (!target) return;
-      target.addEventListener(type, handler, opts);
-      cleanups.push(function () {
-        target.removeEventListener(type, handler, opts);
+      target.addEventListener(type, handler, options);
+      this.#cleanups.push(() => {
+        target.removeEventListener(type, handler, options);
       });
     }
 
     /* ----------------------------------------------------------------------
-       1. Mobile Navigation Menu
+       Feature Area: Mobile Navigation Menu
     ---------------------------------------------------------------------- */
-    var menuToggle = root.querySelector('[data-vl-menu-toggle]');
-    var mobileMenu = root.querySelector('[data-vl-mobile-menu]');
+    #bindMenu() {
+      const toggle = this.#root.querySelector('[data-vl-menu-toggle]');
+      const menu = this.#root.querySelector('[data-vl-mobile-menu]');
+      if (!toggle || !menu) return;
 
-    if (menuToggle && mobileMenu) {
-      var setMenuOpen = function (open) {
-        mobileMenu.hidden = !open;
-        menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const setOpen = (isOpen) => {
+        menu.hidden = !isOpen;
+        toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       };
 
-      listen(menuToggle, 'click', function () {
-        setMenuOpen(mobileMenu.hidden);
+      this.#listen(toggle, 'click', () => {
+        setOpen(menu.hidden);
       });
 
-      mobileMenu.querySelectorAll('a, [data-vl-open-modal]').forEach(function (el) {
-        listen(el, 'click', function () {
-          setMenuOpen(false);
+      const items = menu.querySelectorAll('a, [data-vl-open-modal]');
+      for (const item of items) {
+        this.#listen(item, 'click', () => {
+          setOpen(false);
         });
-      });
+      }
     }
 
     /* ----------------------------------------------------------------------
-       2. Booking Modal
+       Feature Area: Accessible Booking Modal
     ---------------------------------------------------------------------- */
-    var modal = root.querySelector('[data-vl-modal]');
-    var modalClose = root.querySelector('[data-vl-modal-close]');
-    var lastFocused = null;
+    #bindModal() {
+      const modal = this.#root.querySelector('[data-vl-modal]');
+      const closeBtn = this.#root.querySelector('[data-vl-modal-close]');
+      if (!modal) return;
 
-    if (modal) {
-      var openModal = function () {
+      let lastFocused = null;
+
+      const openModal = () => {
         lastFocused = document.activeElement;
         modal.hidden = false;
-        if (modalClose) modalClose.focus();
+        if (closeBtn) closeBtn.focus();
       };
-      var closeModal = function () {
+
+      const closeModal = () => {
         modal.hidden = true;
         if (lastFocused && typeof lastFocused.focus === 'function') {
           lastFocused.focus();
         }
       };
 
-      root.querySelectorAll('[data-vl-open-modal]').forEach(function (btn) {
-        listen(btn, 'click', openModal);
+      const triggers = this.#root.querySelectorAll('[data-vl-open-modal]');
+      for (const btn of triggers) {
+        this.#listen(btn, 'click', openModal);
+      }
+
+      this.#listen(closeBtn, 'click', closeModal);
+      this.#listen(modal, 'click', (event) => {
+        if (event.target === modal) closeModal();
       });
-      listen(modalClose, 'click', closeModal);
-      listen(modal, 'click', function (e) {
-        if (e.target === modal) closeModal();
-      });
-      listen(document, 'keydown', function (e) {
-        if (e.key === 'Escape' && !modal.hidden) closeModal();
+      this.#listen(document, 'keydown', (event) => {
+        if (event.key === 'Escape' && !modal.hidden) closeModal();
       });
     }
 
     /* ----------------------------------------------------------------------
-       3. Liquid Arc 7-Card Hero Carousel
+       Feature Area: Liquid Arc 7-Card Hero Carousel
     ---------------------------------------------------------------------- */
-    var fanMask = root.querySelector('[data-vl-fan-mask]');
-    var arcCards = Array.prototype.slice.call(root.querySelectorAll('[data-vl-arc-card]'));
+    #initArcCarousel() {
+      const fanMask = this.#root.querySelector('[data-vl-fan-mask]');
+      const cards = Array.from(this.#root.querySelectorAll('[data-vl-arc-card]'));
+      if (!fanMask || cards.length === 0) return;
 
-    if (fanMask && arcCards.length > 0) {
-      var cardCount = arcCards.length;
-      var centerIdx = Math.floor(cardCount / 2);
-      var currentPos = centerIdx;
-      var targetPos = centerIdx;
-      var arcVelocity = 0;
-      var arcDragging = false;
-      var arcDragStartX = 0;
-      var arcDragStartTarget = centerIdx;
-      var arcDragDistance = 0;
-      var arcLastTime = performance.now();
-      var arcRafId = 0;
+      const count = cards.length;
+      const centerIdx = Math.floor(count / 2);
+      let currentPos = centerIdx;
+      let targetPos = centerIdx;
+      let velocity = 0;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartTarget = centerIdx;
+      let dragDistance = 0;
+      let lastTime = performance.now();
+      let rafId = 0;
 
-      var updateArc = function (now) {
-        var dt = Math.min(0.05, (now - arcLastTime) / 1000);
-        arcLastTime = now;
+      const renderFrame = (now) => {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
 
-        if (prefersReduced) {
+        if (this.#prefersReduced) {
           currentPos = targetPos;
-          arcVelocity = 0;
+          velocity = 0;
         } else {
-          var stiffness = arcDragging ? 260 : 125;
-          var damping = arcDragging ? 30 : 21;
-          var displacement = targetPos - currentPos;
-          var accel = displacement * stiffness - arcVelocity * damping;
-          arcVelocity += accel * dt;
-          currentPos += arcVelocity * dt;
+          const stiffness = isDragging ? 260 : 125;
+          const damping = isDragging ? 30 : 21;
+          const displacement = targetPos - currentPos;
+          const accel = displacement * stiffness - velocity * damping;
+          velocity += accel * dt;
+          currentPos += velocity * dt;
         }
 
-        var isMobile = window.innerWidth <= 720;
-        var spacingX = isMobile ? 114 : 162;
-        var maxVisibleOffset = 3.35;
+        const isMobile = window.innerWidth <= 720;
+        const spacingX = isMobile ? 114 : 162;
+        const maxVisibleOffset = 3.35;
 
-        arcCards.forEach(function (el, i) {
-          var offset = shortestWrappedDelta(i, currentPos, cardCount);
-          var absOffset = Math.abs(offset);
+        for (let i = 0; i < count; i += 1) {
+          const card = cards[i];
+          const offset = shortestWrappedDelta(i, currentPos, count);
+          const absOffset = Math.abs(offset);
 
-          var edgeFade = 1 - smoothstep(2.0, maxVisibleOffset, absOffset);
-          var centerFocus = Math.exp(-absOffset * absOffset * 0.22);
+          const edgeFade = 1 - smoothstep(2.0, maxVisibleOffset, absOffset);
+          const centerFocus = Math.exp(-absOffset * absOffset * 0.22);
+          const velocityTilt = this.#prefersReduced ? 0 : Math.max(-6, Math.min(6, velocity * 1.4));
+          const angle = offset * 8.2 + velocityTilt * (0.35 + 0.65 * edgeFade);
+          const wave = this.#prefersReduced ? 0 : Math.sin(now * 0.0016 + i * 0.85) * 3.5 * edgeFade;
+          const translateX = offset * spacingX;
+          const translateY = absOffset * absOffset * (isMobile ? 7.5 : 10.5) + wave - 28;
+          const scale = 0.8 + 0.28 * centerFocus;
+          const zIndex = Math.round(100 - absOffset * 20);
+          const brightness = 0.72 + 0.34 * centerFocus;
+          const blur = Math.max(0, (absOffset - 1.85) * 1.1);
 
-          var velocityTilt = prefersReduced ? 0 : Math.max(-6, Math.min(6, arcVelocity * 1.4));
-          var angle = offset * 8.2 + velocityTilt * (0.35 + 0.65 * edgeFade);
-
-          var wave = prefersReduced ? 0 : Math.sin(now * 0.0016 + i * 0.85) * 3.5 * edgeFade;
-          var translateX = offset * spacingX;
-          var translateY = absOffset * absOffset * (isMobile ? 7.5 : 10.5) + wave - 28;
-          var scale = 0.8 + 0.28 * centerFocus;
-
-          var zIndex = Math.round(100 - absOffset * 20);
-          var brightness = 0.72 + 0.34 * centerFocus;
-          var blur = Math.max(0, (absOffset - 1.85) * 1.1);
-
-          el.style.zIndex = String(zIndex);
-          el.style.opacity = String(edgeFade);
-          el.style.pointerEvents = edgeFade > 0.15 ? 'auto' : 'none';
-          el.style.filter = 'brightness(' + brightness.toFixed(3) + ') blur(' + blur.toFixed(2) + 'px)';
-          el.style.transform =
-            'translate3d(' + translateX.toFixed(2) + 'px, ' + translateY.toFixed(2) + 'px, 0) ' +
-            'rotate(' + angle.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
-        });
-
-        arcRafId = requestAnimationFrame(updateArc);
-      };
-
-      listen(fanMask, 'pointerdown', function (e) {
-        if (e.target.closest('a')) return;
-        arcDragging = true;
-        arcDragStartX = e.clientX;
-        arcDragStartTarget = targetPos;
-        arcDragDistance = 0;
-        fanMask.classList.add('is-dragging');
-        if (fanMask.setPointerCapture) fanMask.setPointerCapture(e.pointerId);
-      });
-
-      listen(fanMask, 'pointermove', function (e) {
-        if (!arcDragging) return;
-        var dx = e.clientX - arcDragStartX;
-        arcDragDistance = Math.max(arcDragDistance, Math.abs(dx));
-        var sensitivity = window.innerWidth <= 720 ? 105 : 155;
-        targetPos = arcDragStartTarget - dx / sensitivity;
-      });
-
-      var endArcDrag = function () {
-        if (!arcDragging) return;
-        arcDragging = false;
-        fanMask.classList.remove('is-dragging');
-        targetPos = Math.round(targetPos + arcVelocity * 0.08);
-      };
-
-      listen(fanMask, 'pointerup', endArcDrag);
-      listen(fanMask, 'pointercancel', endArcDrag);
-
-      listen(fanMask, 'wheel', function (e) {
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-          e.preventDefault();
-          targetPos += e.deltaX * 0.0045;
-        } else if (e.shiftKey) {
-          e.preventDefault();
-          targetPos += e.deltaY * 0.0045;
+          card.style.zIndex = String(zIndex);
+          card.style.opacity = String(edgeFade);
+          card.style.pointerEvents = edgeFade > 0.15 ? 'auto' : 'none';
+          card.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blur.toFixed(2)}px)`;
+          card.style.transform =
+            `translate3d(${translateX.toFixed(2)}px, ${translateY.toFixed(2)}px, 0) ` +
+            `rotate(${angle.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
         }
-      }, { passive: false });
 
-      listen(fanMask, 'keydown', function (e) {
-        if (e.key === 'ArrowLeft') targetPos = Math.round(targetPos) - 1;
-        if (e.key === 'ArrowRight') targetPos = Math.round(targetPos) + 1;
+        rafId = requestAnimationFrame(renderFrame);
+      };
+
+      this.#listen(fanMask, 'pointerdown', (event) => {
+        if (event.target.closest('a')) return;
+        isDragging = true;
+        dragStartX = event.clientX;
+        dragStartTarget = targetPos;
+        dragDistance = 0;
+        fanMask.classList.add('vibe-landing__fan-mask--dragging');
+        if (typeof fanMask.setPointerCapture === 'function') {
+          fanMask.setPointerCapture(event.pointerId);
+        }
       });
 
-      arcCards.forEach(function (card, idx) {
-        listen(card, 'click', function () {
-          if (Math.abs(arcDragDistance) > 6) return;
-          var currentMod = ((targetPos % cardCount) + cardCount) % cardCount;
-          var delta = idx - currentMod;
-          if (delta > cardCount / 2) delta -= cardCount;
-          if (delta < -cardCount / 2) delta += cardCount;
+      this.#listen(fanMask, 'pointermove', (event) => {
+        if (!isDragging) return;
+        const dx = event.clientX - dragStartX;
+        dragDistance = Math.max(dragDistance, Math.abs(dx));
+        const sensitivity = window.innerWidth <= 720 ? 105 : 155;
+        targetPos = dragStartTarget - dx / sensitivity;
+      });
+
+      const endDrag = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        fanMask.classList.remove('vibe-landing__fan-mask--dragging');
+        targetPos = Math.round(targetPos + velocity * 0.08);
+      };
+
+      this.#listen(fanMask, 'pointerup', endDrag);
+      this.#listen(fanMask, 'pointercancel', endDrag);
+
+      this.#listen(
+        fanMask,
+        'wheel',
+        (event) => {
+          if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+            event.preventDefault();
+            targetPos += event.deltaX * 0.0045;
+          } else if (event.shiftKey) {
+            event.preventDefault();
+            targetPos += event.deltaY * 0.0045;
+          }
+        },
+        { passive: false }
+      );
+
+      this.#listen(fanMask, 'keydown', (event) => {
+        if (event.key === 'ArrowLeft') targetPos = Math.round(targetPos) - 1;
+        if (event.key === 'ArrowRight') targetPos = Math.round(targetPos) + 1;
+      });
+
+      for (let i = 0; i < count; i += 1) {
+        const card = cards[i];
+        this.#listen(card, 'click', () => {
+          if (Math.abs(dragDistance) > 6) return;
+          const currentMod = ((targetPos % count) + count) % count;
+          let delta = i - currentMod;
+          if (delta > count / 2) delta -= count;
+          if (delta < -count / 2) delta += count;
           targetPos += delta;
         });
-      });
+      }
 
-      arcRafId = requestAnimationFrame(updateArc);
-      cleanups.push(function () {
-        cancelAnimationFrame(arcRafId);
+      rafId = requestAnimationFrame(renderFrame);
+      this.#cleanups.push(() => {
+        cancelAnimationFrame(rafId);
       });
     }
 
     /* ----------------------------------------------------------------------
-       4. Curved 3D Brand Slider
+       Feature Area: Curved 3D Brand Slider
     ---------------------------------------------------------------------- */
-    var curveStage = root.querySelector('[data-vl-curve-stage]');
-    var curveCards = Array.prototype.slice.call(root.querySelectorAll('[data-vl-curve-card]'));
+    #initCurveSlider() {
+      const stage = this.#root.querySelector('[data-vl-curve-stage]');
+      const cards = Array.from(this.#root.querySelectorAll('[data-vl-curve-card]'));
+      if (!stage || cards.length === 0 || this.#prefersReduced) return;
 
-    if (curveStage && curveCards.length > 0 && !prefersReduced) {
-      var curveOffset = 0;
-      var curveVelocity = 0.45;
-      var curveDragging = false;
-      var curveHovered = false;
-      var curveHasCapture = false;
-      var curvePointerId = null;
-      var curveDragStartX = 0;
-      var curveDragStartOffset = 0;
-      var curveDragDistance = 0;
-      var curveRafId = 0;
+      let offset = 0;
+      let velocity = 0.45;
+      let isDragging = false;
+      let isHovered = false;
+      let hasCapture = false;
+      let activePointerId = null;
+      let dragStartX = 0;
+      let dragStartOffset = 0;
+      let dragDistance = 0;
+      let rafId = 0;
 
-      var renderCurve = function () {
-        var firstRect = curveCards[0].getBoundingClientRect();
-        var cardWidth = firstRect.width || 240;
-        var spacing = cardWidth + Math.max(14, window.innerWidth * 0.016);
-        var totalWidth = curveCards.length * spacing;
+      const renderCurve = () => {
+        const cardWidth = cards[0].getBoundingClientRect().width || 240;
+        const spacing = cardWidth + Math.max(14, window.innerWidth * 0.016);
+        const totalWidth = cards.length * spacing;
 
-        if (!curveDragging) {
-          var targetSpeed = curveHovered ? 0.08 : 0.45;
-          curveVelocity += (targetSpeed - curveVelocity) * 0.06;
-          curveOffset -= curveVelocity;
+        if (!isDragging) {
+          const targetSpeed = isHovered ? 0.08 : 0.45;
+          velocity += (targetSpeed - velocity) * 0.06;
+          offset -= velocity;
         }
 
-        var half = totalWidth / 2;
-        var stageHalf = curveStage.clientWidth * 0.56;
+        const half = totalWidth / 2;
+        const stageHalf = stage.clientWidth * 0.56;
 
-        curveCards.forEach(function (card, i) {
-          var x = i * spacing + curveOffset;
+        for (let i = 0; i < cards.length; i += 1) {
+          const card = cards[i];
+          let x = i * spacing + offset;
           x = ((((x + half) % totalWidth) + totalWidth) % totalWidth) - half;
 
-          var norm = Math.max(-1.35, Math.min(1.35, x / Math.max(360, stageHalf)));
-          var arcY = norm * norm * 34;
-          var rotateY = -norm * 18;
-          var rotateZ = norm * 2.2;
-          var scale = 1 - Math.min(0.14, norm * norm * 0.07);
+          const norm = Math.max(-1.35, Math.min(1.35, x / Math.max(360, stageHalf)));
+          const arcY = norm * norm * 34;
+          const rotateY = -norm * 18;
+          const rotateZ = norm * 2.2;
+          const scale = 1 - Math.min(0.14, norm * norm * 0.07);
 
           card.style.transform =
-            'translate3d(' + x.toFixed(1) + 'px, calc(-50% + ' + arcY.toFixed(1) + 'px), 0) ' +
-            'rotateY(' + rotateY.toFixed(2) + 'deg) ' +
-            'rotateZ(' + rotateZ.toFixed(2) + 'deg) ' +
-            'scale(' + scale.toFixed(3) + ')';
+            `translate3d(${x.toFixed(1)}px, calc(-50% + ${arcY.toFixed(1)}px), 0) ` +
+            `rotateY(${rotateY.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
           card.style.zIndex = String(Math.round((1.5 - Math.abs(norm)) * 10));
-        });
-
-        curveRafId = requestAnimationFrame(renderCurve);
-      };
-
-      listen(curveStage, 'pointerenter', function () {
-        curveHovered = true;
-      });
-      listen(curveStage, 'pointerleave', function () {
-        curveHovered = false;
-      });
-      listen(curveStage, 'pointerdown', function (e) {
-        if (e.button !== 0) return;
-        if (e.target.closest('[data-vl-add-to-cart]')) return;
-        curveDragging = true;
-        curveHasCapture = false;
-        curvePointerId = e.pointerId;
-        curveDragStartX = e.clientX;
-        curveDragStartOffset = curveOffset;
-        curveDragDistance = 0;
-        curveStage.classList.add('is-dragging');
-      });
-      listen(curveStage, 'pointermove', function (e) {
-        if (!curveDragging) return;
-        var dx = e.clientX - curveDragStartX;
-        curveDragDistance = Math.max(curveDragDistance, Math.abs(dx));
-        if (!curveHasCapture && Math.abs(dx) > 4 && curvePointerId !== null && curveStage.setPointerCapture) {
-          curveHasCapture = true;
-          curveStage.setPointerCapture(curvePointerId);
         }
-        curveOffset = curveDragStartOffset + dx * 1.15;
-      });
 
-      var stopCurveDrag = function () {
-        if (!curveDragging) return;
-        curveDragging = false;
-        curveHasCapture = false;
-        curvePointerId = null;
-        curveStage.classList.remove('is-dragging');
+        rafId = requestAnimationFrame(renderCurve);
       };
 
-      listen(curveStage, 'pointerup', stopCurveDrag);
-      listen(curveStage, 'pointercancel', stopCurveDrag);
+      this.#listen(stage, 'pointerenter', () => {
+        isHovered = true;
+      });
+      this.#listen(stage, 'pointerleave', () => {
+        isHovered = false;
+      });
+      this.#listen(stage, 'pointerdown', (event) => {
+        if (event.button !== 0 || event.target.closest('[data-vl-add-to-cart]')) return;
+        isDragging = true;
+        hasCapture = false;
+        activePointerId = event.pointerId;
+        dragStartX = event.clientX;
+        dragStartOffset = offset;
+        dragDistance = 0;
+        stage.classList.add('vibe-landing__curve-stage--dragging');
+      });
+      this.#listen(stage, 'pointermove', (event) => {
+        if (!isDragging) return;
+        const dx = event.clientX - dragStartX;
+        dragDistance = Math.max(dragDistance, Math.abs(dx));
+        if (
+          !hasCapture &&
+          Math.abs(dx) > 4 &&
+          activePointerId !== null &&
+          typeof stage.setPointerCapture === 'function'
+        ) {
+          hasCapture = true;
+          stage.setPointerCapture(activePointerId);
+        }
+        offset = dragStartOffset + dx * 1.15;
+      });
 
-      curveCards.forEach(function (card) {
-        listen(card, 'click', function (e) {
-          if (curveDragDistance > 6) {
-            e.preventDefault();
+      const stopDrag = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        hasCapture = false;
+        activePointerId = null;
+        stage.classList.remove('vibe-landing__curve-stage--dragging');
+      };
+
+      this.#listen(stage, 'pointerup', stopDrag);
+      this.#listen(stage, 'pointercancel', stopDrag);
+
+      for (const card of cards) {
+        this.#listen(card, 'click', (event) => {
+          if (dragDistance > 6) {
+            event.preventDefault();
           }
         });
-      });
+      }
 
-      curveRafId = requestAnimationFrame(renderCurve);
-      cleanups.push(function () {
-        cancelAnimationFrame(curveRafId);
+      rafId = requestAnimationFrame(renderCurve);
+      this.#cleanups.push(() => {
+        cancelAnimationFrame(rafId);
       });
     }
 
     /* ----------------------------------------------------------------------
-       5. Optional Shopify `/cart/add.js` Quick-Add Handler
-          Active only on brand cards where a merchant enters a Variant ID.
+       Feature Area: Optional Shopify /cart/add.js Quick-Add
     ---------------------------------------------------------------------- */
-    var cartStatus = root.querySelector('[data-vl-cart-status]');
-    var showCartStatus = function (msg) {
-      if (!cartStatus) return;
-      cartStatus.textContent = msg;
-    };
+    #bindQuickAdd() {
+      const statusEl = this.#root.querySelector('[data-vl-cart-status]');
+      const addingText = this.#root.getAttribute('data-text-adding') || 'Adding…';
+      const addedText = this.#root.getAttribute('data-text-added') || 'Added';
+      const addedMsg = this.#root.getAttribute('data-text-added-msg') || 'Added to your cart.';
+      const missingMsg =
+        this.#root.getAttribute('data-text-missing-variant') ||
+        'Add a Shopify Variant ID to enable quick-add.';
+      const errorMsg =
+        this.#root.getAttribute('data-text-add-error') ||
+        'Unable to add item right now.';
 
-    root.querySelectorAll('[data-vl-add-to-cart]').forEach(function (btn) {
-      listen(btn, 'click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
+      const announce = (message) => {
+        if (statusEl) statusEl.textContent = message;
+      };
 
-        var variantId = btn.getAttribute('data-variant-id');
-        if (!variantId) {
-          showCartStatus('Add a Shopify Variant ID in the Theme Editor to enable quick-add.');
-          return;
-        }
+      const buttons = this.#root.querySelectorAll('[data-vl-add-to-cart]');
+      for (const btn of buttons) {
+        this.#listen(btn, 'click', async (event) => {
+          event.preventDefault();
+          event.stopPropagation();
 
-        var originalLabel = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = 'Adding…';
+          const variantId = btn.getAttribute('data-variant-id');
+          if (!variantId) {
+            announce(missingMsg);
+            return;
+          }
 
-        var cartRoot = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
-        fetch(cartRoot + 'cart/add.js', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            items: [{ id: Number(variantId), quantity: 1 }],
-          }),
-        })
-          .then(function (res) {
-            if (!res.ok) throw new Error('Could not add item to cart');
-            return res.json();
-          })
-          .then(function (data) {
-            btn.textContent = 'Added';
-            showCartStatus('Added to your cart.');
+          const originalLabel = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = addingText;
+
+          try {
+            const cartRoot =
+              (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+            const response = await fetch(`${cartRoot}cart/add.js`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+              },
+              body: JSON.stringify({
+                items: [{ id: Number(variantId), quantity: 1 }],
+              }),
+            });
+
+            if (!response.ok) throw new Error('Cart request failed');
+            const data = await response.json();
+
+            btn.textContent = addedText;
+            announce(addedMsg);
             document.dispatchEvent(new CustomEvent('cart:refresh', { detail: data }));
-            root.dispatchEvent(new CustomEvent('vl:cart-added', { bubbles: true, detail: data }));
-            setTimeout(function () {
+            this.#root.dispatchEvent(new CustomEvent('vl:cart-added', { bubbles: true, detail: data }));
+
+            window.setTimeout(() => {
               btn.textContent = originalLabel;
               btn.disabled = false;
             }, 1800);
-          })
-          .catch(function () {
+          } catch (_err) {
             btn.textContent = originalLabel;
             btn.disabled = false;
-            showCartStatus('Unable to add item right now. Please try the product page.');
-          });
-      });
-    });
+            announce(errorMsg);
+          }
+        });
+      }
+    }
 
     /* ----------------------------------------------------------------------
-       6. Scroll Reveal & Counters (Scoped to section root)
+       Feature Area: Scroll Reveal & Animated Counters
     ---------------------------------------------------------------------- */
-    var revealEls = root.querySelectorAll('.vl-reveal');
-    var doneCounters = new WeakSet();
+    #initScrollReveal() {
+      const revealEls = this.#root.querySelectorAll('.vibe-landing__reveal');
+      const doneCounters = new WeakSet();
 
-    var animateCounter = function (el) {
-      var target = parseInt(el.getAttribute('data-target') || '0', 10);
-      var suffix = el.getAttribute('data-suffix') || '';
-      if (prefersReduced || isNaN(target)) {
-        el.textContent = target + suffix;
+      const animateCounter = (el) => {
+        const target = parseInt(el.getAttribute('data-target') || '0', 10);
+        const suffix = el.getAttribute('data-suffix') || '';
+        if (this.#prefersReduced || Number.isNaN(target)) {
+          el.textContent = `${target}${suffix}`;
+          return;
+        }
+        const duration = 1100;
+        const start = performance.now();
+        const tick = (now) => {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = `${Math.round(eased * target)}${suffix}`;
+          if (progress < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      };
+
+      if (!('IntersectionObserver' in window) || this.#prefersReduced) {
+        for (const el of revealEls) {
+          el.classList.add('vibe-landing__reveal--visible');
+        }
         return;
       }
-      var duration = 1100;
-      var start = performance.now();
-      var tick = function (now) {
-        var p = Math.min((now - start) / duration, 1);
-        var eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(eased * target) + suffix;
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    };
 
-    if (!('IntersectionObserver' in window) || prefersReduced) {
-      revealEls.forEach(function (el) {
-        el.classList.add('is-visible');
-      });
-    } else {
-      var obs = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              entry.target.querySelectorAll('[data-vl-counter]').forEach(function (c) {
-                if (!doneCounters.has(c)) {
-                  doneCounters.add(c);
-                  animateCounter(c);
-                }
-              });
-              obs.unobserve(entry.target);
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('vibe-landing__reveal--visible');
+            const counters = entry.target.querySelectorAll('[data-vl-counter]');
+            for (const counter of counters) {
+              if (!doneCounters.has(counter)) {
+                doneCounters.add(counter);
+                animateCounter(counter);
+              }
             }
-          });
+            observer.unobserve(entry.target);
+          }
         },
         { threshold: 0.14 }
       );
 
-      revealEls.forEach(function (el) {
-        obs.observe(el);
-      });
+      for (const el of revealEls) {
+        observer.observe(el);
+      }
 
-      cleanups.push(function () {
-        obs.disconnect();
+      this.#cleanups.push(() => {
+        observer.disconnect();
       });
     }
-
-    instances.set(sectionEl, {
-      destroy: function () {
-        cleanups.forEach(function (fn) {
-          fn();
-        });
-      },
-    });
   }
 
-  function initAll() {
-    document.querySelectorAll('.shopify-section').forEach(function (sectionEl) {
-      if (sectionEl.querySelector('[data-vl-root]')) {
-        initVibeLanding(sectionEl);
-      }
-    });
-  }
+  const mountSection = (sectionEl) => {
+    if (!sectionEl || !sectionEl.querySelector('[data-vl-root]')) return;
+    const previous = instances.get(sectionEl);
+    if (previous) previous.destroy();
+    instances.set(sectionEl, new VibeLandingController(sectionEl));
+  };
+
+  const initAll = () => {
+    const sections = document.querySelectorAll('.shopify-section');
+    for (const sectionEl of sections) {
+      mountSection(sectionEl);
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initAll);
@@ -472,18 +517,15 @@
     initAll();
   }
 
-  // Shopify Online Store 2.0 Theme Editor lifecycle hooks
-  document.addEventListener('shopify:section:load', function (e) {
-    if (e.target && e.target.querySelector('[data-vl-root]')) {
-      initVibeLanding(e.target);
-    }
+  document.addEventListener('shopify:section:load', (event) => {
+    mountSection(event.target);
   });
 
-  document.addEventListener('shopify:section:unload', function (e) {
-    var inst = instances.get(e.target);
-    if (inst && typeof inst.destroy === 'function') {
-      inst.destroy();
-      instances.delete(e.target);
+  document.addEventListener('shopify:section:unload', (event) => {
+    const existing = instances.get(event.target);
+    if (existing) {
+      existing.destroy();
+      instances.delete(event.target);
     }
   });
 })();

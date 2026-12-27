@@ -1,0 +1,69 @@
+{
+  "general": {
+    "accessibility": {
+      "skip_to_text": "Skip to content",
+      "toggle_menu": "Toggle navigation menu",
+      "close_modal": "Close modal",
+      "instagram_label": "Follow on Instagram",
+      "facebook_label": "Follow on Facebook",
+      "primary_nav": "Section navigation",
+      "arc_carousel_label": "Club highlights — drag, scroll, or use arrow keys to browse"
+    },
+    "social": {
+      "instagram": "Instagram",
+      "facebook": "Facebook"
+    }
+  },
+  "sections": {
+    "vibe_landing": {
+      "nav": {
+        "home": "Home",
+        "shop": "Shop Brands",
+        "about": "About Club",
+        "services": "Experience"
+      },
+      "arc": {
+        "indoor_badge": "Indoor",
+        "indoor_eyebrow": "Weather-Proof",
+        "indoor_title": "Play Daily",
+        "indoor_sub": "Glass courts",
+        "head_label": "HEAD",
+        "from_label": "From",
+        "head_price": "R 5,299",
+        "pro_shop_label": "Pro Shop",
+        "global_brands": "Global padel brands",
+        "open_daily": "Open Daily",
+        "days_label": "Mon – Sun",
+        "on_sale": "On Sale",
+        "babolat_title": "Babolat Viper & Veron",
+        "babolat_price": "R 3,400",
+        "shop_deals": "Shop deals →",
+        "google_rating": "Google Rating",
+        "verified_reviews": "{{ count }} verified reviews",
+        "venue_sub": "Somerset Crossing"
+      },
+      "shop": {
+        "quick_add": "+ Add",
+        "adding": "Adding…",
+        "added": "Added",
+        "added_message": "Added to your cart.",
+        "missing_variant": "Add a Shopify Variant ID in the Theme Editor to enable quick-add.",
+        "add_error": "Unable to add item right now. Please visit the product page.",
+        "online_store_link": "Visit online store →"
+      },
+      "about": {
+        "hours_suffix": " hrs",
+        "google_rating_label": "Google Club Rating",
+        "based_on": "Based on {{ count }} reviews",
+        "international_brands": "International Brands",
+        "call_club": "Call the Club",
+        "and_word": "and"
+      },
+      "modal": {
+        "call_prefix": "Call Club:",
+        "email_prefix": "Email:",
+        "daily_label": "Daily"
+      }
+    }
+  }
+}
