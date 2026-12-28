@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface SafeImageProps {
   src: string;
   alt: string;
   className?: string;
   fallbackLabel?: string;
+  loading?: 'lazy' | 'eager';
 }
 
 export const SafeImage: React.FC<SafeImageProps> = ({
@@ -12,10 +13,15 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   alt,
   className = '',
   fallbackLabel,
+  loading = 'lazy',
 }) => {
   const [failed, setFailed] = useState(false);
 
-  if (failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (failed || !src) {
     return (
       <div
         role="img"
@@ -43,6 +49,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
     <img
       src={src}
       alt={alt}
+      loading={loading}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

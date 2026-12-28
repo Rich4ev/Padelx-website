@@ -1,7 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ShoppingBag } from 'lucide-react';
 import { CLUB_INFO, MARQUEE_BRANDS, MEDIA_ASSETS, MarqueeBrand } from './data/padelxData';
+import { SITE_PAGES } from './data/catalogData';
 import { SafeImage } from './components/SafeImage';
 import { BookingModal } from './components/BookingModal';
+import { CartDrawer } from './components/CartDrawer';
+import { PageShell, SiteFooter } from './components/PageShell';
+import { AppLink, useRouter } from './lib/router';
+import { useCart } from './lib/cartContext';
+import { CollectionsPage } from './pages/CollectionsPage';
+import { CollectionCatalogPage } from './pages/CollectionCatalogPage';
+import {
+  CoachingPage,
+  ContactPage,
+  CorporateEventsPage,
+  CourtsForSalePage,
+  KidsPartiesPage,
+  LegalPage,
+} from './pages/ClubPages';
 
 const HERO_CARD_COUNT = 7;
 
@@ -47,6 +63,15 @@ const FacebookIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
   </svg>
 );
 
+const BRAND_ROUTE_MAP: Record<string, string> = {
+  head: '/collections/head-rackets',
+  adidas: '/collections/adidas-rackets',
+  bullpadel: '/collections/bullpadel-rackets',
+  babolat: '/collections/babolat-rackets',
+  nox: '/collections/nox-rackets',
+  'outer-armour': '/collections/accessories',
+};
+
 const BrandCard = React.forwardRef<
   HTMLAnchorElement,
   { brand: MarqueeBrand; duplicate?: boolean; onCardClick: (e: React.MouseEvent<HTMLAnchorElement>) => void }
@@ -54,13 +79,12 @@ const BrandCard = React.forwardRef<
   const leadItem = brand.items[0];
   const subLabel =
     brand.id === 'outer-armour' ? 'Accessories & Gear' : leadItem?.value || brand.badge;
+  const targetRoute = BRAND_ROUTE_MAP[brand.id] || SITE_PAGES.collections;
 
   return (
-    <a
+    <AppLink
       ref={ref}
-      href={brand.href}
-      target="_blank"
-      rel="noopener noreferrer"
+      to={targetRoute}
       draggable={false}
       aria-hidden={duplicate || undefined}
       tabIndex={duplicate ? -1 : undefined}
@@ -83,14 +107,14 @@ const BrandCard = React.forwardRef<
           {subLabel}
         </span>
       </div>
-    </a>
+    </AppLink>
   );
 });
 BrandCard.displayName = 'BrandCard';
 
-export function App() {
+const HomeLanding: React.FC<{ onOpenBooking: () => void }> = ({ onOpenBooking }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [bookModalOpen, setBookModalOpen] = useState(false);
+  const { totalCount, openCart } = useCart();
   const fanMaskRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const targetPosRef = useRef<number>(3);
@@ -433,23 +457,42 @@ export function App() {
 
             <nav
               aria-label="Primary navigation"
-              className="hidden md:flex items-center gap-7 lg:gap-9 text-[11px] font-medium tracking-[0.14em] text-white/90 uppercase"
+              className="hidden md:flex items-center gap-6 lg:gap-8 text-[11px] font-medium tracking-[0.14em] text-white/90 uppercase"
             >
               <a href="#home" className="hover:text-[#D4FA53] transition-colors py-1 whitespace-nowrap">
                 Home
               </a>
-              <a href="#shop" className="hover:text-[#D4FA53] transition-colors py-1 whitespace-nowrap">
-                Shop Brands
-              </a>
-              <a href="#about" className="hover:text-[#D4FA53] transition-colors py-1 whitespace-nowrap">
-                About Club
-              </a>
-              <a href="#services" className="hover:text-[#D4FA53] transition-colors py-1 whitespace-nowrap">
-                Experience
-              </a>
+              <AppLink to={SITE_PAGES.collections} className="hover:text-[#D4FA53] transition-colors py-1 whitespace-nowrap">
+                Collections
+              </AppLink>
+              <AppLink to={SITE_PAGES.rackets} className="hover:text-[#D4FA53] transition-colors py-1 whitespace-nowrap">
+                Rackets
+              </AppLink>
+              <AppLink to={SITE_PAGES.coaching} className="hover:text-[#D4FA53] transition-colors py-1 whitespace-nowrap">
+                Coaching
+              </AppLink>
+              <AppLink to={SITE_PAGES.corporate} className="hover:text-[#D4FA53] transition-colors py-1 whitespace-nowrap">
+                Events
+              </AppLink>
+              <AppLink to={SITE_PAGES.courtsForSale} className="hover:text-[#D4FA53] transition-colors py-1 whitespace-nowrap">
+                Courts
+              </AppLink>
             </nav>
 
             <div className="flex items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={openCart}
+                aria-label={`Open shopping bag (${totalCount} items)`}
+                className="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/15 hover:bg-[#D4FA53] hover:text-[#111315] backdrop-blur-md border border-white/25 text-white transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                {totalCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#D4FA53] text-[#111315] text-[9.5px] font-bold flex items-center justify-center tabular-nums">
+                    {totalCount}
+                  </span>
+                )}
+              </button>
               <a
                 href={CLUB_INFO.instagramUrl}
                 target="_blank"
@@ -472,7 +515,7 @@ export function App() {
               </a>
               <button
                 type="button"
-                onClick={() => setBookModalOpen(true)}
+                onClick={onOpenBooking}
                 className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#D4FA53] hover:bg-[#C3EC3D] text-[#111315] text-[11px] font-semibold tracking-[0.09em] uppercase px-5 py-2.5 transition-all duration-200 hover:-translate-y-0.5 shadow-sm whitespace-nowrap cursor-pointer"
               >
                 Book a Court
@@ -513,27 +556,48 @@ export function App() {
                 >
                   Home
                 </a>
-                <a
-                  href="#shop"
+                <AppLink
+                  to={SITE_PAGES.collections}
                   onClick={() => setMobileMenuOpen(false)}
                   className="py-1.5 px-2 rounded-lg hover:bg-white/10"
                 >
-                  Shop Brands
-                </a>
-                <a
-                  href="#about"
+                  All Collections
+                </AppLink>
+                <AppLink
+                  to={SITE_PAGES.rackets}
                   onClick={() => setMobileMenuOpen(false)}
                   className="py-1.5 px-2 rounded-lg hover:bg-white/10"
                 >
-                  About Club
-                </a>
-                <a
-                  href="#services"
+                  Padel Rackets
+                </AppLink>
+                <AppLink
+                  to={SITE_PAGES.coaching}
                   onClick={() => setMobileMenuOpen(false)}
                   className="py-1.5 px-2 rounded-lg hover:bg-white/10"
                 >
-                  Experience
-                </a>
+                  Coaching
+                </AppLink>
+                <AppLink
+                  to={SITE_PAGES.corporate}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-1.5 px-2 rounded-lg hover:bg-white/10"
+                >
+                  Corporate Events
+                </AppLink>
+                <AppLink
+                  to={SITE_PAGES.kidsParties}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-1.5 px-2 rounded-lg hover:bg-white/10"
+                >
+                  Kids Parties
+                </AppLink>
+                <AppLink
+                  to={SITE_PAGES.courtsForSale}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-1.5 px-2 rounded-lg hover:bg-white/10"
+                >
+                  Courts for Sale
+                </AppLink>
                 <div className="flex items-center gap-2 pt-2 border-t border-white/15">
                   <a
                     href={CLUB_INFO.instagramUrl}
@@ -556,7 +620,7 @@ export function App() {
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    setBookModalOpen(true);
+                    onOpenBooking();
                   }}
                   className="mt-1 rounded-full bg-[#D4FA53] text-[#111315] font-semibold py-2.5 px-4 text-center cursor-pointer"
                 >
@@ -577,15 +641,15 @@ export function App() {
             </p>
 
             <div className="hero-enter hero-enter-3 mt-6 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href="#shop"
+              <AppLink
+                to={SITE_PAGES.rackets}
                 className="inline-flex items-center justify-center rounded-full bg-[#093257]/60 hover:bg-[#093257]/80 backdrop-blur-md border border-white/25 text-white text-[11px] font-semibold tracking-[0.09em] uppercase px-6 py-3 transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap"
               >
                 Shop Rackets
-              </a>
+              </AppLink>
               <button
                 type="button"
-                onClick={() => setBookModalOpen(true)}
+                onClick={onOpenBooking}
                 className="cta-arrow inline-flex items-center gap-2.5 rounded-full bg-[#D4FA53] hover:bg-[#C3EC3D] text-[#111315] text-[11px] font-semibold tracking-[0.09em] uppercase pl-5 pr-1.5 py-1.5 transition-all duration-200 hover:-translate-y-0.5 shadow-lg shadow-[#093257]/25 whitespace-nowrap cursor-pointer"
               >
                 <span>Book a Court</span>
@@ -912,13 +976,11 @@ export function App() {
         </div>
 
         <div className="mt-[clamp(1.75rem,4vw,2.75rem)] reveal flex justify-center">
-          <a
-            href={CLUB_INFO.collectionsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <AppLink
+            to={SITE_PAGES.collections}
             className="cta-arrow inline-flex items-center gap-2.5 rounded-full bg-[#111315] hover:bg-[#23272b] text-white text-[12px] font-semibold tracking-[0.06em] uppercase pl-5 pr-2 py-2 shadow-lg shadow-slate-900/15 transition-all hover:-translate-y-0.5 whitespace-nowrap"
           >
-            <span>Shop All</span>
+            <span>Shop All Collections</span>
             <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#D4FA53] text-[#111315]">
               <svg
                 width="12"
@@ -935,7 +997,7 @@ export function App() {
                 <polyline points="7 7 17 7 17 17" />
               </svg>
             </span>
-          </a>
+          </AppLink>
         </div>
       </section>
 
@@ -1094,7 +1156,7 @@ export function App() {
           <div className="mt-6">
             <button
               type="button"
-              onClick={() => setBookModalOpen(true)}
+              onClick={onOpenBooking}
               className="cta-arrow inline-flex items-center gap-2.5 rounded-full bg-[#111315] hover:bg-[#23272b] text-white text-[11px] font-semibold tracking-[0.09em] uppercase pl-5 pr-1.5 py-1.5 transition-all duration-200 hover:-translate-y-0.5 shadow-md cursor-pointer"
             >
               <span>Book a Court</span>
@@ -1211,14 +1273,12 @@ export function App() {
                   <p className="mt-2 text-[12px] leading-relaxed text-slate-500">
                     Rent gear for your session or upgrade to the latest rackets from HEAD, Adidas, Bullpadel, Babolat &amp; NOX.
                   </p>
-                  <a
-                    href={CLUB_INFO.collectionsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <AppLink
+                    to={SITE_PAGES.rackets}
                     className="inline-flex items-center gap-1 mt-3 text-[11px] font-semibold text-[#0A5FA8] hover:underline"
                   >
-                    Visit online store →
-                  </a>
+                    Shop Rackets Online →
+                  </AppLink>
                 </div>
               </div>
 
@@ -1235,62 +1295,53 @@ export function App() {
         </div>
       </section>
 
-      {/* =====================================================================
-          SOCIAL MEDIA & FOOTER
-      ====================================================================== */}
-      <footer className="mt-8 border-t border-slate-100 bg-[#FAFBFB] py-12 px-5 sm:px-8">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          <div>
-            <div className="flex items-center gap-2.5 text-[#111315] font-bold text-lg">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#111315] text-[#D4FA53] text-xs font-black">
-                PX
-              </span>
-              <span>{CLUB_INFO.name}</span>
-            </div>
-            <p className="mt-2 text-xs text-slate-500 max-w-sm leading-relaxed">
-              {CLUB_INFO.address}
-              <br />
-              {CLUB_INFO.hours} •{' '}
-              <a href={`mailto:${CLUB_INFO.email}`} className="hover:text-[#111315] underline">
-                {CLUB_INFO.email}
-              </a>{' '}
-              •{' '}
-              <a href={CLUB_INFO.phoneHref} className="hover:text-[#111315] tabular-nums">
-                {CLUB_INFO.phoneDisplay}
-              </a>
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={CLUB_INFO.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-[#111315] hover:text-[#D4FA53] border border-slate-200 px-4 py-2.5 text-xs font-semibold text-[#111315] transition-all duration-200 hover:-translate-y-0.5 shadow-sm"
-            >
-              <InstagramIcon size={15} />
-              Instagram
-            </a>
-
-            <a
-              href={CLUB_INFO.facebookUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-[#111315] hover:text-[#D4FA53] border border-slate-200 px-4 py-2.5 text-xs font-semibold text-[#111315] transition-all duration-200 hover:-translate-y-0.5 shadow-sm"
-            >
-              <FacebookIcon size={15} />
-              Facebook
-            </a>
-          </div>
-        </div>
-        <div className="max-w-6xl mx-auto mt-8 pt-6 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
-          <p>© 2026 PadelX South Africa (padelx.co.za). All rights reserved.</p>
-          <p>Play better. Gear up. Live padel.</p>
-        </div>
-      </footer>
-
-      <BookingModal open={bookModalOpen} onClose={() => setBookModalOpen(false)} />
+      <SiteFooter />
     </div>
+  );
+};
+
+export function App() {
+  const { pathname } = useRouter();
+  const [bookModalOpen, setBookModalOpen] = useState(false);
+
+  const renderPage = () => {
+    if (pathname === '/' || pathname === '') {
+      return <HomeLanding onOpenBooking={() => setBookModalOpen(true)} />;
+    }
+
+    let content: React.ReactNode;
+    if (pathname === '/collections') {
+      content = <CollectionsPage />;
+    } else if (pathname.startsWith('/collections/')) {
+      const slug = pathname.replace('/collections/', '');
+      content = <CollectionCatalogPage slug={slug} />;
+    } else if (pathname === SITE_PAGES.coaching) {
+      content = <CoachingPage onOpenBooking={() => setBookModalOpen(true)} />;
+    } else if (pathname === SITE_PAGES.corporate) {
+      content = <CorporateEventsPage />;
+    } else if (pathname === SITE_PAGES.kidsParties) {
+      content = <KidsPartiesPage />;
+    } else if (pathname === SITE_PAGES.courtsForSale) {
+      content = <CourtsForSalePage />;
+    } else if (pathname === SITE_PAGES.contact) {
+      content = <ContactPage />;
+    } else if (pathname === SITE_PAGES.privacy) {
+      content = <LegalPage mode="privacy" />;
+    } else if (pathname === SITE_PAGES.terms) {
+      content = <LegalPage mode="terms" />;
+    } else {
+      content = <CollectionsPage />;
+    }
+
+    return <PageShell onOpenBooking={() => setBookModalOpen(true)}>{content}</PageShell>;
+  };
+
+  return (
+    <>
+      {renderPage()}
+      <CartDrawer />
+      <BookingModal open={bookModalOpen} onClose={() => setBookModalOpen(false)} />
+    </>
   );
 }
 
